@@ -1,0 +1,1974 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Peamo - Legal Hub</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        slate: { 850: '#1e293b', 900: '#0f172a', 950: '#020617' },
+                        brand: { 500: '#6366f1', 600: '#4f46e5', 700: '#4338ca' }
+                    },
+                    boxShadow: {
+                        'nav': '0 -4px 20px rgba(0,0,0,0.05)',
+                        'floating': '0 10px 40px rgba(79, 70, 229, 0.3)',
+                        'neon-blue': '0 0 15px rgba(99, 102, 241, 0.5)',
+                        'glow': '0 0 20px rgba(99, 102, 241, 0.15)',
+                    },
+                    animation: {
+                        'slide-up': 'slideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards',
+                        'scan-move': 'scanning 2s infinite linear',
+                        'fade-in': 'fadeIn 0.2s ease-out',
+                        'pop-in': 'popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards',
+                        'shake': 'shake 0.5s cubic-bezier(.36,.07,.19,.97) both',
+                    },
+                    keyframes: {
+                        slideUp: { '0%': { transform: 'translateY(100%)' }, '100%': { transform: 'translateY(0)' } },
+                        scanning: { '0%': { top: '0%', opacity: 0 }, '10%': { opacity: 1 }, '90%': { opacity: 1 }, '100%': { top: '100%', opacity: 0 } },
+                        fadeIn: { '0%': { opacity: 0 }, '100%': { opacity: 1 } },
+                        popIn: { '0%': { transform: 'scale(0.9)', opacity: 0 }, '100%': { transform: 'scale(1)', opacity: 1 } },
+                        shake: { '10%, 90%': { transform: 'translate3d(-1px, 0, 0)' }, '20%, 80%': { transform: 'translate3d(2px, 0, 0)' }, '30%, 50%, 70%': { transform: 'translate3d(-4px, 0, 0)' }, '40%, 60%': { transform: 'translate3d(4px, 0, 0)' } }
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+
+    <style>
+        body { 
+            font-family: 'Inter', sans-serif; 
+            background-color: #f1f5f9; 
+            display: flex; justify-content: center; align-items: center; 
+            min-height: 100vh; margin: 0; overflow: hidden; 
+            -webkit-tap-highlight-color: transparent;
+        }
+        .dark body { background-color: #020617; }
+        
+        h1, h2, h3, h4, .font-display { font-family: 'Plus Jakarta Sans', sans-serif; letter-spacing: -0.01em; }
+        
+        #app-container {
+            width: 100%; max-width: 430px; 
+            height: 100dvh; 
+            background-color: #f8fafc; 
+            position: relative;
+            overflow: hidden; 
+            display: flex; flex-direction: column;
+        }
+        .dark #app-container { background-color: #0f172a; }
+
+        @media (min-width: 450px) {
+            #app-container {
+                height: 932px;
+                border-radius: 50px;
+                box-shadow: 0 0 0 12px #1e1e1e, 0 20px 50px rgba(0,0,0,0.5);
+                margin: 20px;
+            }
+        }
+
+        .view { 
+            display: none; flex: 1; flex-direction: column; 
+            overflow-y: auto; overflow-x: hidden;
+            padding-top: 130px; padding-bottom: 140px;
+            -webkit-overflow-scrolling: touch;
+        }
+        .view.active { display: flex; animation: fadeIn 0.3s ease-out; }
+        
+        .nav-container {
+            position: absolute; bottom: 0; left: 0; right: 0;
+            height: 90px; background: white;
+            border-top-left-radius: 24px; border-top-right-radius: 24px;
+            box-shadow: 0 -5px 20px rgba(0,0,0,0.05);
+            display: flex; justify-content: space-around; align-items: flex-start;
+            padding-top: 16px; z-index: 50;
+        }
+        .dark .nav-container { background: #1e293b; border-top: 1px solid rgba(255,255,255,0.05); }
+
+        .nav-btn {
+            display: flex; flex-direction: column; align-items: center; gap: 4px;
+            color: #94a3b8; width: 60px; transition: color 0.2s; cursor: pointer;
+        }
+        .nav-btn.active { color: #4f46e5; }
+        .dark .nav-btn.active { color: #818cf8; }
+        
+        .center-fab-wrapper { position: relative; top: -45px; }
+        .center-fab {
+            width: 64px; height: 64px;
+            background: linear-gradient(135deg, #4f46e5, #4338ca);
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            color: white;
+            box-shadow: 0 8px 20px rgba(79, 70, 229, 0.4);
+            border: 4px solid #f8fafc;
+            transition: transform 0.1s; cursor: pointer;
+        }
+        .dark .center-fab { border-color: #0f172a; }
+        .center-fab:active { transform: scale(0.95); }
+
+        .ask-ai-pill {
+            position: absolute; bottom: 100px; right: 20px;
+            background: #0f172a; color: white;
+            padding: 10px 18px; border-radius: 30px;
+            display: flex; align-items: center; gap: 8px;
+            font-size: 13px; font-weight: 700;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            z-index: 60; 
+            border: 1px solid rgba(255,255,255,0.1);
+            font-family: 'Plus Jakarta Sans', sans-serif; cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .ask-ai-pill:active { transform: scale(0.95); }
+        .dark .ask-ai-pill { background: #334155; }
+
+        .glass-header {
+            position: absolute; top: 0; left: 0; right: 0; 
+            height: 120px;
+            background: rgba(255,255,255,0.9); backdrop-filter: blur(10px);
+            z-index: 40; display: flex; align-items: flex-end; padding: 0 24px 16px; justify-content: space-between;
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+        }
+        .dark .glass-header { background: rgba(15, 23, 42, 0.9); border-color: rgba(255,255,255,0.05); }
+
+        .sheet {
+            position: absolute; inset: 0; background: rgba(0,0,0,0.5); backdrop-filter: blur(4px);
+            z-index: 100; opacity: 0; pointer-events: none; transition: opacity 0.3s;
+        }
+        .sheet.active { opacity: 1; pointer-events: auto; }
+        .sheet-content {
+            position: absolute; bottom: 0; left: 0; right: 0;
+            background: white; border-top-left-radius: 32px; border-top-right-radius: 32px;
+            padding: 24px; transform: translateY(100%); transition: transform 0.3s cubic-bezier(0.19, 1, 0.22, 1);
+            max-height: 85%; display: flex; flex-direction: column;
+        }
+        .dark .sheet-content { background: #1e293b; }
+        .sheet.active .sheet-content { transform: translateY(0); }
+
+        video#camera-feed {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; z-index: 0;
+        }
+
+        ::-webkit-scrollbar { width: 0; }
+        
+        /* === FIXED REALISTIC EDITOR STYLES === */
+        .doc-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background-color: #e2e8f0; /* Desktop Gray */
+            min-height: 100%;
+            height: fit-content; /* Allows container to grow with content */
+            width: 100%;
+            padding-bottom: 150px; /* Extra space at bottom to ensure no cutoff */
+        }
+        .dark .doc-container { background-color: #0f172a; }
+
+        .paper-sheet {
+            width: 100%;
+            max-width: 210mm;
+            min-height: 297mm;
+            height: fit-content; /* CRITICAL FIX: Allows paper to grow infinitely */
+            background-image: linear-gradient(to bottom, 
+                #ffffff 0%, 
+                #ffffff calc(297mm - 10px), 
+                #e2e8f0 calc(297mm - 10px), 
+                #e2e8f0 297mm
+            );
+            background-size: 100% 297mm; /* Repeats exactly every A4 height */
+            background-repeat: repeat-y;
+            background-color: white; /* Fallback */
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            padding: 25.4mm 20mm; 
+            color: #1a1a1a;
+            position: relative;
+            overflow: visible;
+        }
+        .paper-sheet::before { display: none; }
+        
+        /* Rich Text Editor Styling */
+        #main-editor {
+            font-family: 'Times New Roman', Times, serif;
+            font-size: 12pt;
+            line-height: 1.6;
+            outline: none;
+            white-space: pre-wrap;
+            width: 100%;
+            height: auto; /* Allow growth */
+            min-height: 250mm;
+            overflow: visible; /* Prevent scrollbars inside the paper */
+        }
+        #main-editor p { margin-bottom: 1em; }
+        #main-editor b { font-weight: 700; }
+        #main-editor i { font-style: italic; }
+        #main-editor u { text-decoration: underline; }
+        #main-editor ul { list-style-type: disc; margin-left: 20px; }
+        #main-editor ol { list-style-type: decimal; margin-left: 20px; }
+
+        .toolbar-btn {
+            padding: 6px; border-radius: 6px; color: #475569; transition: all 0.2s;
+        }
+        .toolbar-btn:hover { background-color: #e2e8f0; color: #0f172a; }
+        .toolbar-btn:active { transform: scale(0.95); }
+        .dark .toolbar-btn { color: #94a3b8; }
+        .dark .toolbar-btn:hover { background-color: #334155; color: white; }
+
+        /* FIX FOR INVISIBLE CHAT BUBBLES */
+        @keyframes pop-in {
+            0% { transform: scale(0.9); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .chat-bubble { 
+            max-width: 85%; padding: 12px 16px; font-size: 0.9rem; margin-bottom: 10px; border-radius: 20px; 
+            position: relative; 
+            animation: pop-in 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; 
+            opacity: 0;
+        }
+        .chat-user { 
+            background: linear-gradient(135deg, #6366f1, #4f46e5); 
+            color: white; border-bottom-right-radius: 4px; margin-left: auto; 
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.25);
+        }
+        .chat-bot { 
+            background: rgba(30, 41, 59, 0.6); 
+            border: 1px solid rgba(255,255,255,0.08); 
+            color: #e2e8f0; border-bottom-left-radius: 4px; margin-right: auto; 
+            backdrop-filter: blur(8px);
+        }
+        
+        .background-radial-gradient {
+            background-image: radial-gradient(circle at top right, #312e81 0%, #0f172a 60%);
+        }
+
+        .role-switch { display: flex; background: rgba(148, 163, 184, 0.1); border-radius: 14px; padding: 4px; margin-bottom: 20px; }
+        .role-option { flex: 1; text-align: center; padding: 10px; font-size: 12px; font-weight: 700; color: #64748b; border-radius: 10px; cursor: pointer; transition: all 0.3s; font-family: 'Plus Jakarta Sans', sans-serif; }
+        .role-option.active { background: white; color: #0f172a; box-shadow: 0 4px 12px rgba(0,0,0,0.05); transform: scale(1.02); }
+        .dark .role-option.active { background: #4f46e5; color: white; }
+
+        .typing-dots span {
+            display: inline-block; width: 6px; height: 6px; background-color: #94a3b8; border-radius: 50%;
+            animation: typing 1.4s infinite ease-in-out both; margin: 0 2px;
+        }
+        .typing-dots span:nth-child(1) { animation-delay: -0.32s; }
+        .typing-dots span:nth-child(2) { animation-delay: -0.16s; }
+        @keyframes typing { 0%, 80%, 100% { transform: scale(0); } 40% { transform: scale(1); } }
+
+        /* Compliance Styles */
+        .compliance-pill {
+            cursor: pointer; padding: 6px 12px; border-radius: 20px; font-size: 11px; font-weight: 800; text-transform: uppercase;
+            display: flex; align-items: center; gap: 6px; transition: transform 0.2s; white-space: nowrap; height: 32px;
+        }
+        .compliance-pill:active { transform: scale(0.95); }
+        .comp-green { background: #d1fae5; color: #059669; border: 1px solid #10b981; }
+        .comp-yellow { background: #fef3c7; color: #d97706; border: 1px solid #f59e0b; }
+        .comp-red { background: #fee2e2; color: #dc2626; border: 1px solid #ef4444; }
+        .comp-neutral { background: #f1f5f9; color: #64748b; border: 1px solid #cbd5e1; }
+        .dark .comp-green { background: rgba(16, 185, 129, 0.2); border-color: rgba(16, 185, 129, 0.4); }
+        .dark .comp-yellow { background: rgba(245, 158, 11, 0.2); border-color: rgba(245, 158, 11, 0.4); }
+        .dark .comp-red { background: rgba(239, 68, 68, 0.2); border-color: rgba(239, 68, 68, 0.4); }
+        .dark .comp-neutral { background: rgba(148, 163, 184, 0.1); color: #94a3b8; border-color: #334155; }
+
+
+        /* DOCUMENT STAMP STYLES (NEW) */
+        .doc-stamp {
+            position: absolute; top: 40px; right: 40px;
+            border: 4px solid; padding: 10px 20px;
+            font-family: 'Courier New', Courier, monospace;
+            font-weight: bold; font-size: 20px; text-transform: uppercase;
+            transform: rotate(-15deg); opacity: 0.8; pointer-events: none;
+            z-index: 10; display: none; 
+            background-color: rgba(255,255,255,0.7);
+            backdrop-filter: blur(2px);
+        }
+        .stamp-pass { color: #059669; border-color: #059669; } /* Emerald */
+        .stamp-fail { color: #dc2626; border-color: #dc2626; } /* Red */
+        .stamp-warn { color: #d97706; border-color: #d97706; } /* Amber */
+
+        /* NEW LOGIN STYLES */
+        @keyframes gradient-xy {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        .bg-animated {
+            background: linear-gradient(-45deg, #0f172a, #312e81, #1e1b4b, #020617);
+            background-size: 400% 400%;
+            animation: gradient-xy 15s ease infinite;
+        }
+        .glass-card {
+            background: rgba(30, 41, 59, 0.4);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+
+    </style>
+</head>
+<body class="dark"> 
+
+    <div id="app-container">
+        <!-- STATUS BAR -->
+        <div class="absolute top-0 left-0 right-0 h-14 z-50 flex justify-between items-start px-6 pt-3 pointer-events-none text-slate-900 dark:text-white">
+            <!-- Time -->
+            <div class="font-bold text-sm w-20 pl-2">9:41</div>
+            <!-- Right Icons -->
+            <div class="flex items-center gap-1.5 w-24 justify-end pr-2">
+                <i data-lucide="signal" class="w-3.5 h-3.5 fill-current"></i>
+                <i data-lucide="wifi" class="w-3.5 h-3.5"></i>
+                <div class="text-[10px] font-bold ml-1">100%</div>
+                <div class="w-5 h-2.5 border border-current rounded-[3px] relative flex items-center justify-start px-0.5">
+                    <div class="w-3.5 h-1.5 bg-current rounded-[1px]"></div>
+                    <div class="absolute -right-0.5 top-0.5 w-0.5 h-1 bg-current rounded-r-[1px]"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Dynamic Island -->
+        <div class="absolute top-3 left-1/2 -translate-x-1/2 w-32 h-9 bg-black rounded-full z-50 pointer-events-none"></div>
+
+        <!-- === GLOBAL HEADER === -->
+        <header id="main-header" class="glass-header hidden">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 bg-brand-600 rounded-xl flex items-center justify-center text-white font-bold font-display text-lg shadow-lg">P</div>
+                <div>
+                    <h1 class="text-base font-bold text-slate-900 dark:text-white font-display leading-none">Peamo</h1>
+                    <span class="text-[10px] font-bold text-slate-500 uppercase tracking-wide">Enterprise</span>
+                </div>
+            </div>
+            <div class="flex items-center gap-2">
+                <!-- Sync Icon -->
+                <div id="sync-status" class="w-10 h-10 rounded-full bg-emerald-100 dark:bg-emerald-900/30 flex items-center justify-center text-emerald-600 dark:text-emerald-400 opacity-0 transition-opacity duration-300">
+                    <i data-lucide="cloud-check" class="w-5 h-5"></i>
+                </div>
+                <button onclick="app.ui.toggleSheet('notifications-sheet')" class="p-2.5 bg-slate-100 dark:bg-slate-800 rounded-full text-slate-500 relative transition-transform active:scale-95">
+                    <i data-lucide="bell" class="w-5 h-5"></i>
+                    <span class="absolute top-2 right-2 w-2 h-2 bg-red-500 rounded-full border-2 border-white dark:border-slate-800"></span>
+                </button>
+            </div>
+        </header>
+
+        <!-- === 1. LOGIN VIEW === -->
+        <div id="view-login" class="view active bg-animated" style="padding: 0; display: flex; z-index: 60;">
+             <!-- Ambient Background Elements -->
+             <div class="absolute top-[20%] left-[10%] w-64 h-64 bg-brand-600/20 rounded-full blur-[100px] animate-pulse"></div>
+             <div class="absolute bottom-[20%] right-[10%] w-64 h-64 bg-purple-600/20 rounded-full blur-[100px] animate-pulse" style="animation-delay: 2s;"></div>
+
+            <div class="flex-1 flex flex-col items-center justify-center p-6 relative z-10 w-full">
+                
+                <!-- Glass Container -->
+                <div class="w-full max-w-sm glass-card rounded-[32px] p-8 relative overflow-hidden">
+                    <!-- Shine Effect -->
+                    <div class="absolute top-0 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-white/20 to-transparent"></div>
+
+                    <div class="text-center mb-8">
+                        <div class="relative w-20 h-20 mx-auto mb-5 group">
+                            <div class="absolute inset-0 bg-brand-500 rounded-2xl blur opacity-40 group-hover:opacity-60 transition-opacity duration-500"></div>
+                            <div class="relative w-full h-full bg-gradient-to-br from-brand-600 to-indigo-600 rounded-2xl flex items-center justify-center text-4xl font-bold text-white shadow-2xl font-display transform transition-transform group-hover:scale-105 group-hover:-rotate-3">P</div>
+                        </div>
+                        <h1 class="text-3xl font-bold text-white font-display tracking-tight mb-1">Peamo Legal</h1>
+                        <p class="text-slate-400 text-sm">Enterprise Workspace</p>
+                    </div>
+
+                    <!-- Role Switch -->
+                    <div class="role-switch mb-8 bg-slate-900/40 p-1 rounded-xl border border-white/5">
+                        <div id="role-legal" class="role-option active rounded-lg transition-all duration-300" onclick="app.auth.setRole('legal')">Legal Rep</div>
+                        <div id="role-emp" class="role-option rounded-lg transition-all duration-300" onclick="app.auth.setRole('employee')">Employee</div>
+                    </div>
+
+                    <div class="space-y-4">
+                        <div class="relative group">
+                            <div class="absolute left-4 top-3.5 text-slate-500 group-focus-within:text-brand-400 transition-colors"><i data-lucide="mail" size="20"></i></div>
+                            <input type="email" value="manager@peamo.id" class="w-full bg-slate-900/50 border border-slate-700/50 rounded-2xl py-3.5 pl-12 pr-5 text-white text-sm focus:border-brand-500 focus:bg-slate-900/80 outline-none transition-all placeholder-slate-600" placeholder="Email Address">
+                        </div>
+                        <div class="relative group">
+                            <div class="absolute left-4 top-3.5 text-slate-500 group-focus-within:text-brand-400 transition-colors"><i data-lucide="lock" size="20"></i></div>
+                            <input type="password" value="password" class="w-full bg-slate-900/50 border border-slate-700/50 rounded-2xl py-3.5 pl-12 pr-5 text-white text-sm focus:border-brand-500 focus:bg-slate-900/80 outline-none transition-all placeholder-slate-600" placeholder="Password">
+                        </div>
+                        
+                        <button onclick="app.auth.login()" class="w-full bg-gradient-to-r from-brand-600 to-indigo-600 text-white font-bold py-4 rounded-2xl hover:shadow-lg hover:shadow-brand-500/25 transition-all transform active:scale-[0.98] flex items-center justify-center gap-2 mt-4 group">
+                            <span>Access Portal</span> 
+                            <i data-lucide="arrow-right" class="w-5 h-5 group-hover:translate-x-1 transition-transform"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <p class="text-xs text-slate-500 mt-8 opacity-60">© 2025 Peamo Corp. Secure System.</p>
+
+            </div>
+        </div>
+
+        <!-- === 2. DASHBOARD VIEW === -->
+        <div id="view-dashboard" class="view px-6 hidden">
+            <!-- Greeting -->
+            <div class="flex justify-between items-end mb-8 mt-4">
+                <div>
+                    <p class="text-slate-500 dark:text-slate-400 text-sm mb-1">Good Morning,</p>
+                    <h1 class="text-3xl font-bold text-slate-900 dark:text-white font-display leading-tight flex items-center gap-2">
+                        Budi Santoso
+                        <i data-lucide="badge-check" class="text-brand-500 dark:text-brand-400 w-6 h-6"></i>
+                    </h1>
+                    <p class="text-xs font-bold text-brand-600 dark:text-brand-400 mt-1 uppercase tracking-wide">Chief Legal Officer</p>
+                </div>
+                <!-- Profile Avatar Small -->
+                <div class="w-12 h-12 rounded-full border-2 border-slate-200 dark:border-slate-700 bg-brand-100 flex items-center justify-center text-brand-600 font-bold overflow-hidden cursor-pointer shrink-0" onclick="navTo('view-profile')">
+                    <img src="https://ui-avatars.com/api/?name=Budi+Santoso&background=4f46e5&color=fff" alt="BS">
+                </div>
+            </div>
+
+            <!-- Stats -->
+            <div class="grid grid-cols-2 gap-4 mb-4">
+                <div class="bg-white dark:bg-slate-800 p-4 rounded-3xl border border-slate-100 dark:border-slate-700 shadow-sm">
+                    <div class="w-10 h-10 rounded-full bg-brand-100 dark:bg-brand-900/30 flex items-center justify-center text-brand-600 dark:text-brand-400 mb-3"><i data-lucide="file-check" size="20"></i></div>
+                    <div class="text-2xl font-bold text-slate-900 dark:text-white font-display" id="dash-total-drafts">0</div>
+                    <div class="text-[10px] font-bold text-brand-600 dark:text-brand-300 uppercase tracking-wide">Drafts</div>
+                </div>
+                <div class="bg-white dark:bg-slate-800 p-4 rounded-3xl border border-slate-100 dark:border-slate-700 shadow-sm">
+                    <div class="w-10 h-10 rounded-full bg-amber-100 dark:bg-amber-900/30 flex items-center justify-center text-amber-600 dark:text-amber-400 mb-3"><i data-lucide="clock" size="20"></i></div>
+                    <div class="text-2xl font-bold text-slate-900 dark:text-white font-display">8</div>
+                    <div class="text-[10px] font-bold text-slate-500 uppercase tracking-wide">Pending</div>
+                </div>
+            </div>
+
+            <!-- UPDATED: Compliance Overview Widget (CIRCULAR GAUGE RESTORED) -->
+            <div class="w-full relative overflow-hidden rounded-3xl p-6 mb-8 shadow-2xl shrink-0 min-h-[180px] group">
+                <!-- Backgrounds -->
+                <div class="absolute inset-0 bg-gradient-to-br from-slate-900 to-slate-800 dark:from-indigo-600 dark:to-violet-700 z-0 animate-pulse"></div>
+                <div class="absolute inset-0 bg-slate-900/40 backdrop-blur-sm z-0"></div>
+                
+                <!-- Decorative Elements -->
+                <div class="absolute -top-12 -right-12 w-48 h-48 bg-emerald-500/20 rounded-full blur-3xl z-0"></div>
+                <div class="absolute -bottom-12 -left-12 w-48 h-48 bg-indigo-500/20 rounded-full blur-3xl z-0"></div>
+
+                <div class="relative z-10 flex items-center justify-between h-full">
+                    <!-- Left: Circular Gauge -->
+                    <div class="relative w-28 h-28 flex items-center justify-center shrink-0">
+                        <!-- Outer Ring -->
+                        <svg class="w-full h-full transform -rotate-90 drop-shadow-lg">
+                            <circle cx="50%" cy="50%" r="42" stroke="currentColor" stroke-width="8" fill="transparent" class="text-white/10" />
+                            <circle id="compliance-ring" cx="50%" cy="50%" r="42" stroke="currentColor" stroke-width="8" fill="transparent" class="text-emerald-400 transition-all duration-1000 ease-out" stroke-dasharray="264" stroke-dashoffset="264" stroke-linecap="round" />
+                        </svg>
+                        <!-- Inner Text -->
+                        <div class="absolute inset-0 flex flex-col items-center justify-center text-white">
+                            <span id="dash-compliance-rate" class="text-2xl font-bold font-display tracking-tighter">0%</span>
+                            <span class="text-[8px] uppercase tracking-widest opacity-70 font-semibold mt-0.5">Score</span>
+                        </div>
+                    </div>
+
+                    <!-- Right: Stats & Info -->
+                    <div class="flex-1 pl-6 flex flex-col justify-center gap-3">
+                        <div>
+                            <h3 class="text-sm font-bold text-white leading-tight">Compliance Health</h3>
+                            <p class="text-[10px] text-indigo-200">Real-time document analysis</p>
+                        </div>
+                        
+                        <div class="grid grid-cols-2 gap-3">
+                            <div class="bg-white/5 border border-white/10 rounded-xl p-2.5 flex items-center gap-3 backdrop-blur-sm">
+                                <div class="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.8)]"></div>
+                                <div class="flex flex-col">
+                                    <span class="text-[10px] text-slate-300 uppercase font-bold">Passed</span>
+                                    <span id="dash-pass-count" class="text-sm font-bold text-white leading-none">0</span>
+                                </div>
+                            </div>
+                            <div class="bg-white/5 border border-white/10 rounded-xl p-2.5 flex items-center gap-3 backdrop-blur-sm">
+                                <div class="w-2 h-2 rounded-full bg-rose-400 shadow-[0_0_8px_rgba(251,113,133,0.8)]"></div>
+                                <div class="flex flex-col">
+                                    <span class="text-[10px] text-slate-300 uppercase font-bold">Review</span>
+                                    <span id="dash-fail-count" class="text-sm font-bold text-white leading-none">0</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Activity -->
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-sm font-bold text-slate-900 dark:text-white uppercase tracking-widest">Recent Activity</h3>
+                <button class="text-xs text-brand-600 dark:text-brand-400 font-bold">View All</button>
+            </div>
+            <div id="activity-list" class="space-y-3"></div>
+        </div>
+
+        <!-- === 3. TOOLS (REPOSITORY) === -->
+        <div id="view-library" class="view px-6 hidden">
+            <h2 class="text-2xl font-bold text-slate-900 dark:text-white font-display mb-4 mt-2">Documents</h2>
+            <!-- Search -->
+            <div class="relative mb-6">
+                <i data-lucide="search" class="absolute left-4 top-3.5 text-slate-400 w-5 h-5"></i>
+                <input type="text" id="library-search" placeholder="Search web database..." class="w-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl py-3 pl-12 pr-4 text-sm outline-none focus:border-brand-500 transition-colors dark:text-white" onkeyup="app.ui.filterDocs(this.value)">
+            </div>
+            
+            <!-- Filters (UPDATED WITH IDs) -->
+            <div class="flex gap-2 mb-6 overflow-x-auto no-scrollbar">
+                <button id="btn-filter-all" onclick="app.ui.filterDocs('all')" class="px-4 py-2 bg-slate-900 dark:bg-white text-white dark:text-slate-900 rounded-full text-xs font-bold whitespace-nowrap border border-transparent transition-colors">All</button>
+                <button id="btn-filter-category" onclick="app.ui.filterDocs('category')" class="px-4 py-2 bg-white dark:bg-slate-800 text-slate-500 border border-slate-200 dark:border-slate-700 rounded-full text-xs font-bold whitespace-nowrap transition-colors flex items-center gap-1"><i data-lucide="grid" size="12"></i> Category</button>
+                <button id="btn-filter-draft" onclick="app.ui.filterDocs('draft')" class="px-4 py-2 bg-white dark:bg-slate-800 text-slate-500 border border-slate-200 dark:border-slate-700 rounded-full text-xs font-bold whitespace-nowrap transition-colors">Drafts</button>
+                <button id="btn-filter-scanned" onclick="app.ui.filterDocs('scanned')" class="px-4 py-2 bg-white dark:bg-slate-800 text-slate-500 border border-slate-200 dark:border-slate-700 rounded-full text-xs font-bold whitespace-nowrap transition-colors">Scanned</button>
+                <button id="btn-filter-reviewed" onclick="app.ui.filterDocs('reviewed')" class="px-4 py-2 bg-white dark:bg-slate-800 text-slate-500 border border-slate-200 dark:border-slate-700 rounded-full text-xs font-bold whitespace-nowrap flex items-center gap-1 transition-colors"><i data-lucide="check-circle" size="12"></i> Reviewed</button>
+            </div>
+
+            <div id="doc-list" class="space-y-3"></div>
+        </div>
+
+        <!-- === 4. TEMPLATES VIEW === -->
+        <div id="view-templates" class="view px-6 hidden">
+            <h2 class="text-2xl font-bold text-slate-900 dark:text-white font-display mb-6 mt-2">Template Hub</h2>
+            <div id="template-grid" class="grid grid-cols-2 gap-4 pb-20"></div>
+        </div>
+
+        <!-- === 5. PROFILE === -->
+        <div id="view-profile" class="view px-6 hidden">
+            <div class="flex flex-col items-center mt-4 mb-8">
+                <!-- Large Avatar -->
+                <div class="w-28 h-28 rounded-full p-1 bg-gradient-to-tr from-brand-500 to-purple-500 mb-3 shadow-xl shrink-0">
+                    <div class="w-full h-full rounded-full bg-white dark:bg-slate-800 border-4 border-white dark:border-slate-900 overflow-hidden">
+                        <img src="https://ui-avatars.com/api/?name=Budi+Santoso&background=0f172a&color=fff&size=256" class="w-full h-full object-cover">
+                    </div>
+                </div>
+                <h2 class="text-2xl font-bold text-slate-900 dark:text-white font-display">Budi Santoso</h2>
+                <div class="flex items-center gap-2 mt-2">
+                    <span class="px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-300 text-xs font-bold border border-slate-200 dark:border-slate-700">Legal Head</span>
+                    <span class="px-3 py-1 rounded-full bg-emerald-100 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-400 text-xs font-bold border border-emerald-200 dark:border-emerald-800 flex items-center gap-1"><i data-lucide="badge-check" size="12"></i> Verified</span>
+                </div>
+            </div>
+
+            <div class="space-y-4">
+                <!-- Save All Action -->
+                <button onclick="app.ui.triggerSync(); app.ui.toast('All Data Synced to Web')" class="w-full bg-emerald-500/10 border border-emerald-500/30 p-4 rounded-2xl flex items-center justify-between gap-2 text-emerald-400 font-bold text-sm hover:bg-emerald-500/20 transition-colors">
+                    <div class="flex items-center gap-3"><i data-lucide="save" size="18"></i> Save All & Sync</div>
+                    <i data-lucide="check" size="16"></i>
+                </button>
+
+                <!-- Workspace Settings -->
+                <div>
+                    <h3 class="text-xs font-bold text-slate-400 uppercase tracking-widest mb-3 px-1">Workspace</h3>
+                    <div class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 overflow-hidden">
+                        <!-- DIGITAL SIGNATURE BUTTON -->
+                        <button class="w-full flex items-center justify-between p-4 hover:bg-slate-50 dark:hover:bg-slate-700/50 transition-colors border-b border-slate-100 dark:border-slate-700" onclick="app.auth.verify(() => app.signature.openSettings(), 'Verify to Access Signature')">
+                            <div class="flex items-center gap-3"><i data-lucide="pen-tool" class="text-brand-500 w-5 h-5"></i><span class="text-sm font-medium text-slate-700 dark:text-slate-200">Digital Signature</span></div>
+                            <i data-lucide="chevron-right" class="text-slate-400 w-4 h-4"></i>
+                        </button>
+                        <button class="w-full flex items-center justify-between p-4 hover:bg-slate-50 dark:hover:bg-slate-700/50 transition-colors" onclick="app.ui.toast('Template Management')">
+                            <div class="flex items-center gap-3"><i data-lucide="layout" class="text-blue-500 w-5 h-5"></i><span class="text-sm font-medium text-slate-700 dark:text-slate-200">Manage Templates</span></div>
+                            <i data-lucide="chevron-right" class="text-slate-400 w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Logout -->
+                <button onclick="app.auth.logout()" class="w-full bg-red-50 dark:bg-red-900/10 border border-red-100 dark:border-red-900/30 p-4 rounded-2xl flex items-center justify-center gap-2 text-red-500 font-bold text-sm hover:bg-red-100 dark:hover:bg-red-900/20 transition-colors mt-6">
+                    <i data-lucide="log-out" size="18"></i> Log Out Securely
+                </button>
+            </div>
+        </div>
+
+        <!-- === 6. EDITOR VIEW (GOOGLE DOCS STYLE) === -->
+        <div id="view-editor" class="view bg-slate-100 dark:bg-slate-900 hidden" style="padding-top: 0; z-index: 60;">
+            <!-- Header (Fixed to Top) -->
+            <div class="absolute top-0 left-0 right-0 h-32 bg-white/90 dark:bg-slate-900/90 backdrop-blur border-b border-slate-200 dark:border-slate-800 z-20 flex flex-col justify-end pb-2">
+                <div class="flex justify-between items-center px-4 mb-2">
+                    <button onclick="navTo('view-library')" class="text-slate-500 hover:text-slate-800 dark:hover:text-white transition-colors"><i data-lucide="arrow-left"></i></button>
+                    
+                    <!-- Title -->
+                    <div class="font-bold text-slate-900 dark:text-white text-sm text-center truncate max-w-[150px]" id="editor-header-title">Contract Editor</div>
+
+                    <!-- Actions Grouped Top Right -->
+                    <div class="flex items-center gap-2">
+                        <!-- AI BUTTON -->
+                        <button onclick="app.ai.analyzeCurrentDoc()" class="text-indigo-400 p-2 rounded-lg bg-indigo-500/10 active:scale-95 transition-transform relative group" title="AI Assistant">
+                            <i data-lucide="sparkles" size="18"></i>
+                            <span class="absolute -top-1 -right-1 flex h-2.5 w-2.5">
+                                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-indigo-400 opacity-75"></span>
+                                <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-indigo-500"></span>
+                            </span>
+                        </button>
+                        
+                        <!-- NEW LOCATION: Compliance Pill -->
+                        <div id="compliance-status-pill" class="compliance-pill comp-yellow shadow-sm cursor-pointer hover:opacity-80 active:scale-95 transition-all hidden" onclick="app.ui.handleComplianceClick()">
+                            <i data-lucide="shield-alert" size="14"></i> <span>...</span>
+                        </div>
+
+                        <!-- SIGN BUTTON (Icon Only) -->
+                        <button onclick="app.ui.saveDocument(true)" class="text-brand-600 dark:text-brand-400 p-2 rounded-lg bg-brand-100/50 dark:bg-brand-900/30 active:scale-95 transition-transform" title="Sign Document">
+                            <i data-lucide="pen-tool" size="18"></i>
+                        </button>
+                        <!-- SAVE BUTTON (Icon Only) -->
+                        <button onclick="app.ui.saveDocument(false)" class="text-emerald-600 dark:text-emerald-400 p-2 rounded-lg bg-emerald-100/50 dark:bg-emerald-900/30 active:scale-95 transition-transform" title="Save Document">
+                            <i data-lucide="save" size="18"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Editor Toolbar (Row 2 - Centered & Clean) -->
+                <div class="flex items-center justify-center gap-1 px-4 overflow-x-auto no-scrollbar h-10">
+                    <button class="toolbar-btn" onclick="formatDoc('undo')"><i data-lucide="undo-2" size="18"></i></button>
+                    <button class="toolbar-btn" onclick="formatDoc('redo')"><i data-lucide="redo-2" size="18"></i></button>
+                    <div class="w-px h-5 bg-slate-300 dark:bg-slate-700 mx-2"></div>
+                    <button class="toolbar-btn" onclick="formatDoc('bold')"><i data-lucide="bold" size="18"></i></button>
+                    <button class="toolbar-btn" onclick="formatDoc('italic')"><i data-lucide="italic" size="18"></i></button>
+                    <button class="toolbar-btn" onclick="formatDoc('underline')"><i data-lucide="underline" size="18"></i></button>
+                    <div class="w-px h-5 bg-slate-300 dark:bg-slate-700 mx-2"></div>
+                    <button class="toolbar-btn" onclick="formatDoc('justifyLeft')"><i data-lucide="align-left" size="18"></i></button>
+                    <button class="toolbar-btn" onclick="formatDoc('justifyCenter')"><i data-lucide="align-center" size="18"></i></button>
+                    <button class="toolbar-btn" onclick="formatDoc('insertUnorderedList')"><i data-lucide="list" size="18"></i></button>
+                </div>
+            </div>
+            
+            <!-- Scrollable Paper Container -->
+            <div class="flex-1 overflow-y-auto pt-36 px-4 flex justify-center bg-slate-200 dark:bg-slate-950">
+                <div class="doc-container">
+                    <!-- The Paper Sheet -->
+                    <div class="paper-sheet">
+                        <div id="doc-stamp" class="doc-stamp"></div>
+                        <div id="main-editor" contenteditable="true" spellcheck="false"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- === 7. SCANNER VIEW (CAMERA) === -->
+        <div id="view-scanner" class="view bg-black hidden" style="padding: 0;">
+            <video id="camera-feed" autoplay playsinline muted class="absolute inset-0 w-full h-full object-cover"></video>
+            <div class="absolute inset-0 bg-black/30 z-10"></div> 
+            
+            <div class="absolute top-12 left-6 right-6 flex justify-between z-20">
+                <button onclick="app.ai.stopCamera(); navTo('view-dashboard')" class="p-2 bg-black/40 rounded-full text-white backdrop-blur border border-white/20"><i data-lucide="x"></i></button>
+                <div class="px-4 py-1 bg-black/40 rounded-full text-white text-xs font-bold backdrop-blur flex items-center border border-white/20">AUTO-CROP ON</div>
+            </div>
+            
+            <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[80%] h-[60%] border-2 border-white/50 rounded-3xl z-20 shadow-[0_0_0_9999px_rgba(0,0,0,0.6)]">
+                <div class="absolute top-0 left-0 w-full h-0.5 bg-emerald-500 shadow-[0_0_20px_#10b981] animate-scan-move"></div>
+            </div>
+
+            <!-- Fallback Upload Button (in case camera fails) -->
+            <div class="absolute bottom-40 left-0 right-0 flex justify-center z-20">
+                <button onclick="app.ai.captureScan()" class="text-white text-xs bg-white/10 px-3 py-1 rounded-full backdrop-blur">Simulate / Upload</button>
+            </div>
+
+            <div class="absolute bottom-24 left-0 right-0 flex justify-center z-20">
+                <button onclick="app.ai.captureScan()" class="w-20 h-20 rounded-full border-4 border-white flex items-center justify-center bg-white/20 backdrop-blur active:scale-95 transition-transform"><div class="w-16 h-16 bg-white rounded-full"></div></button>
+            </div>
+        </div>
+
+        <!-- === NAVIGATION BAR === -->
+        <div id="nav-container" class="nav-container hidden">
+            <div onclick="navTo('view-dashboard')" class="nav-btn active" id="btn-home">
+                <i data-lucide="home" size="24"></i>
+                <span class="text-[10px] font-bold">Home</span>
+            </div>
+            <div onclick="navTo('view-library')" class="nav-btn" id="btn-tools">
+                <i data-lucide="briefcase" size="24"></i>
+                <span class="text-[10px] font-bold">Documents</span>
+            </div>
+            
+            <div class="center-fab-wrapper">
+                <button onclick="app.ui.toggleSheet('create-sheet')" class="center-fab">
+                    <i data-lucide="plus" size="32"></i>
+                </button>
+            </div>
+
+            <div onclick="navTo('view-templates')" class="nav-btn" id="btn-team">
+                <i data-lucide="layout-template" size="24"></i> 
+                <span class="text-[10px] font-bold">Templates</span>
+            </div>
+            <div onclick="navTo('view-profile')" class="nav-btn" id="btn-settings">
+                <i data-lucide="settings" size="24"></i>
+                <span class="text-[10px] font-bold">Settings</span>
+            </div>
+        </div>
+
+        <!-- Ask AI Button (FIXED Z-INDEX AND VISIBILITY) -->
+        <button id="ask-ai-btn" class="ask-ai-pill hidden" onclick="app.ai.openChat()">
+            <i data-lucide="message-square-text" size="18"></i> Ask AI
+        </button>
+
+        <!-- === ACCESS DENIED MODAL === -->
+        <div id="modal-denied" class="fixed inset-0 z-[70] bg-black/80 backdrop-blur-sm flex items-center justify-center hidden p-6">
+            <div class="bg-white dark:bg-slate-900 p-6 rounded-3xl w-full max-w-sm text-center border border-red-500/30 shadow-2xl scale-95 opacity-0 transition-all duration-300" id="modal-denied-content">
+                <div class="w-16 h-16 bg-red-100 dark:bg-red-900/30 rounded-full flex items-center justify-center mx-auto mb-4 text-red-500">
+                    <i data-lucide="shield-alert" size="32"></i>
+                </div>
+                <h3 class="text-xl font-bold text-slate-900 dark:text-white font-display mb-2">Access Restricted</h3>
+                <p class="text-sm text-slate-500 dark:text-slate-400 mb-6">Drafting Employees must use the <b>Web Portal</b>. Mobile app is for Managers only.</p>
+                <button onclick="app.auth.closeModal()" class="w-full bg-slate-900 dark:bg-white text-white dark:text-slate-900 font-bold py-3 rounded-xl">Got it</button>
+            </div>
+        </div>
+
+        <!-- === SECURITY CHECK MODAL (NEW) === -->
+        <div id="modal-security" class="fixed inset-0 z-[80] bg-black/90 backdrop-blur-md flex items-end sm:items-center justify-center hidden">
+            <div id="modal-security-content" class="bg-white dark:bg-slate-900 w-full max-w-sm rounded-t-3xl sm:rounded-3xl p-6 transition-transform transform translate-y-full sm:translate-y-0 sm:scale-95 duration-300">
+                <div class="w-12 h-1 bg-slate-200 dark:bg-slate-700 rounded-full mx-auto mb-6 sm:hidden"></div>
+                <div class="text-center mb-6">
+                    <div class="w-16 h-16 bg-brand-100 dark:bg-brand-900/30 rounded-full flex items-center justify-center mx-auto mb-4 text-brand-600 dark:text-brand-400">
+                        <i data-lucide="fingerprint" size="32"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-slate-900 dark:text-white font-display">Security Check</h3>
+                    <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Verify identity to continue</p>
+                </div>
+                
+                <div class="space-y-4">
+                    <input type="password" id="auth-password" class="w-full bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-3.5 text-center text-lg tracking-widest outline-none focus:ring-2 focus:ring-brand-500 transition-all dark:text-white" placeholder="••••">
+                    
+                    <button onclick="app.auth.simulateBiometric()" class="w-full bg-slate-100 dark:bg-slate-800 text-brand-600 dark:text-brand-400 font-bold py-3.5 rounded-xl hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors flex items-center justify-center gap-2">
+                        <i data-lucide="scan-face" size="20"></i> Use Face ID
+                    </button>
+                    
+                    <div class="grid grid-cols-2 gap-3 mt-4">
+                        <button onclick="app.auth.cancelVerify()" class="w-full bg-transparent text-slate-500 font-bold py-3 rounded-xl border border-slate-200 dark:border-slate-700">Cancel</button>
+                        <button onclick="app.auth.confirmPassword()" class="w-full bg-brand-600 text-white font-bold py-3 rounded-xl shadow-lg shadow-brand-500/30">Confirm</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- === SIGNATURE SETTINGS SHEET (NEW) === -->
+        <div id="sheet-signature" class="sheet">
+            <div class="sheet-content h-[70%] bg-slate-50 dark:bg-slate-900">
+                <div class="flex justify-between items-center mb-6">
+                    <h3 class="font-bold text-lg text-slate-900 dark:text-white font-display">My Digital Signature</h3>
+                    <button onclick="app.ui.closeSheet('sheet-signature')" class="p-2 bg-slate-200 dark:bg-slate-800 rounded-full text-slate-500"><i data-lucide="x" size="20"></i></button>
+                </div>
+                
+                <div class="flex-1 flex flex-col items-center justify-center">
+                    <!-- Added border-solid and bg-white specifically to make drawing area distinct -->
+                    <div class="w-full h-48 bg-white border-2 border-slate-300 rounded-2xl mb-6 relative overflow-hidden group shadow-inner">
+                        <canvas id="signature-pad" class="absolute inset-0 w-full h-full cursor-crosshair" style="touch-action: none;"></canvas>
+                        <div id="sig-placeholder" class="absolute inset-0 flex items-center justify-center text-slate-300 pointer-events-none">
+                            <span class="text-2xl font-handwriting opacity-50">Draw here</span>
+                        </div>
+                    </div>
+                    
+                    <div class="flex gap-4 w-full">
+                        <button onclick="app.signature.clear()" class="flex-1 py-3 rounded-xl border border-slate-300 dark:border-slate-600 text-slate-500 font-bold">Clear</button>
+                        <button onclick="app.signature.save()" class="flex-1 py-3 rounded-xl bg-brand-600 text-white font-bold shadow-lg shadow-brand-500/30">Save Signature</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- === INPUT MODAL (NEW) === -->
+        <div id="modal-input" class="fixed inset-0 z-[90] bg-black/80 backdrop-blur-sm flex items-center justify-center hidden p-6">
+            <div id="modal-input-content" class="bg-white dark:bg-slate-900 p-6 rounded-3xl w-full max-w-sm border border-slate-200 dark:border-slate-700 shadow-2xl scale-95 opacity-0 transition-all duration-300">
+                <h3 class="text-xl font-bold text-slate-900 dark:text-white font-display mb-2" id="modal-input-title">Enter Title</h3>
+                <p class="text-sm text-slate-500 dark:text-slate-400 mb-4" id="modal-input-desc">Please name your new document.</p>
+                <input type="text" id="modal-input-field" class="w-full bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-3 text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-brand-500 mb-6" placeholder="Document Title">
+                <div class="flex gap-3">
+                    <button onclick="app.ui.closeInputModal(false)" class="flex-1 bg-transparent text-slate-500 font-bold py-3 rounded-xl border border-slate-200 dark:border-slate-700">Cancel</button>
+                    <button onclick="app.ui.closeInputModal(true)" class="flex-1 bg-brand-600 text-white font-bold py-3 rounded-xl shadow-lg shadow-brand-500/30">Create</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- === SHEETS (Existing) === -->
+        
+        <!-- COMPLIANCE SHEET -->
+        <div id="compliance-sheet" class="sheet">
+            <div class="sheet-content h-[85%]">
+                <div class="flex justify-between items-center mb-6">
+                    <div>
+                        <h3 class="font-bold text-lg text-slate-900 dark:text-white font-display">Compliance Report</h3>
+                        <p class="text-[10px] text-slate-500 uppercase tracking-wide">Automated Legal Check</p>
+                    </div>
+                    <button onclick="app.ui.closeSheet('compliance-sheet')" class="p-2 bg-slate-100 dark:bg-slate-800 rounded-full text-slate-500"><i data-lucide="x" size="20"></i></button>
+                </div>
+                
+                <div class="bg-indigo-50 dark:bg-indigo-900/20 p-4 rounded-xl mb-6 border border-indigo-100 dark:border-indigo-800">
+                    <div class="flex justify-between items-center mb-2">
+                        <span class="text-xs font-bold text-indigo-600 dark:text-indigo-400">TOTAL SCORE</span>
+                        <span id="compliance-score-text" class="text-2xl font-bold text-indigo-700 dark:text-white font-display">0%</span>
+                    </div>
+                    <div class="w-full bg-indigo-200 dark:bg-slate-700 h-2 rounded-full overflow-hidden">
+                        <div id="compliance-score-bar" class="h-full bg-indigo-600 transition-all duration-500" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <div id="compliance-list" class="space-y-4 overflow-y-auto pb-10"></div>
+                
+                <div class="mt-4 pt-4 border-t border-slate-100 dark:border-slate-800">
+                    <p class="text-[10px] text-slate-400 italic text-center">Disclaimer: This tool performs a preliminary compliance check and does not replace professional legal advice.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Create Sheet -->
+        <div id="create-sheet" class="sheet">
+            <div class="sheet-content h-auto pb-10">
+                <div class="flex justify-between items-center mb-6">
+                    <h3 class="font-bold text-lg text-slate-900 dark:text-white font-display">Create New</h3>
+                    <button onclick="app.ui.closeSheet('create-sheet')" class="p-2 bg-slate-100 dark:bg-slate-800 rounded-full text-slate-500"><i data-lucide="x" size="20"></i></button>
+                </div>
+                <div class="grid grid-cols-3 gap-4 mb-6">
+                    <div onclick="app.ui.closeSheet('create-sheet'); app.ai.openChat(); app.ai.triggerAction('draft');" class="bg-indigo-50 dark:bg-indigo-900/20 border border-indigo-100 dark:border-indigo-800 p-4 rounded-2xl flex flex-col items-center gap-2 cursor-pointer active:scale-95 transition-transform">
+                        <i data-lucide="sparkles" class="text-indigo-500"></i>
+                        <span class="text-xs font-bold text-slate-700 dark:text-slate-300">AI Draft</span>
+                    </div>
+                    <div onclick="app.ai.scan(); app.ui.closeSheet('create-sheet')" class="bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-100 dark:border-emerald-800 p-4 rounded-2xl flex flex-col items-center gap-2 cursor-pointer active:scale-95 transition-transform">
+                        <i data-lucide="scan-line" class="text-emerald-500"></i>
+                        <span class="text-xs font-bold text-slate-700 dark:text-slate-300">Scan</span>
+                    </div>
+                    <div onclick="navTo('view-templates'); app.ui.closeSheet('create-sheet')" class="bg-amber-50 dark:bg-amber-900/20 border border-amber-100 dark:border-amber-800 p-4 rounded-2xl flex flex-col items-center gap-2 cursor-pointer active:scale-95 transition-transform">
+                        <i data-lucide="layout" class="text-amber-500"></i>
+                        <span class="text-xs font-bold text-slate-700 dark:text-slate-300">Template</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Notification Sheet -->
+        <div id="notifications-sheet" class="sheet">
+            <div class="sheet-content h-[70%]">
+                <div class="flex justify-between items-center mb-6">
+                    <h3 class="font-bold text-lg text-slate-900 dark:text-white font-display">Notifications</h3>
+                    <button onclick="app.ui.closeSheet('notifications-sheet')" class="p-2 bg-slate-100 dark:bg-slate-800 rounded-full text-slate-500"><i data-lucide="x" size="20"></i></button>
+                </div>
+                <div class="space-y-4 overflow-y-auto">
+                    <div class="flex gap-4 p-4 bg-slate-50 dark:bg-slate-800 rounded-2xl border border-slate-100 dark:border-slate-700">
+                        <div class="w-10 h-10 rounded-full bg-emerald-100 dark:bg-emerald-900/30 flex items-center justify-center text-emerald-600"><i data-lucide="check-circle" size="18"></i></div>
+                        <div>
+                            <h4 class="font-bold text-sm text-slate-900 dark:text-white">Document Reviewed</h4>
+                            <p class="text-xs text-slate-500 mt-1">"Lease Agreement" marked as Reviewed.</p>
+                            <span class="text-[10px] text-slate-400 mt-2 block">10 mins ago</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Chat Sheet (UPDATED CLASS) -->
+        <div id="chat-sheet" class="sheet">
+            <div class="sheet-content h-[90%] bg-[#0f172a] background-radial-gradient">
+                <div class="flex justify-between items-center mb-4 border-b border-white/10 pb-4">
+                    <div class="flex items-center gap-3">
+                        <div class="w-8 h-8 rounded bg-brand-600 flex items-center justify-center shadow-lg shadow-brand-500/40"><i data-lucide="bot" class="text-white" size="18"></i></div>
+                        <div>
+                            <h3 class="font-bold text-lg text-white font-display">Peamo AI</h3>
+                            <div class="flex items-center gap-1.5"><span class="w-1.5 h-1.5 bg-emerald-500 rounded-full shadow-[0_0_8px_#10b981]"></span><span class="text-xs text-slate-400">Online</span></div>
+                        </div>
+                    </div>
+                    <button onclick="app.ui.closeSheet('chat-sheet')" class="p-2 hover:bg-white/10 rounded-full text-slate-400 transition-colors"><i data-lucide="x" size="20"></i></button>
+                </div>
+                
+                <div id="ai-welcome-screen" class="hidden flex-col items-center justify-center h-full pb-20 text-center">
+                    <div class="w-16 h-16 bg-brand-600/20 rounded-2xl flex items-center justify-center mb-4 text-brand-400">
+                        <i data-lucide="sparkles" size="32"></i>
+                    </div>
+                    <h3 class="text-white font-display font-bold text-xl mb-1">Hello, Budi!</h3>
+                    <p class="text-slate-400 text-sm mb-8 px-8">I'm your legal assistant. How can I help you today?</p>
+                    
+                    <div class="grid grid-cols-2 gap-3 w-full px-4">
+                        <button onclick="app.ai.triggerAction('draft')" class="p-4 bg-slate-800/50 border border-slate-700/50 rounded-2xl text-left hover:bg-slate-800 transition-colors group">
+                            <i data-lucide="file-plus-2" class="text-brand-400 mb-2 group-hover:scale-110 transition-transform"></i>
+                            <div class="text-white font-bold text-sm">Draft Contract</div>
+                            <div class="text-slate-500 text-[10px]">Create new</div>
+                        </button>
+                        <button onclick="app.ai.triggerAction('review')" class="p-4 bg-slate-800/50 border border-slate-700/50 rounded-2xl text-left hover:bg-slate-800 transition-colors group">
+                            <i data-lucide="file-search" class="text-emerald-400 mb-2 group-hover:scale-110 transition-transform"></i>
+                            <div class="text-white font-bold text-sm">Review Doc</div>
+                            <div class="text-slate-500 text-[10px]">Check risks</div>
+                        </button>
+                        <button onclick="app.ai.triggerAction('compliance')" class="p-4 bg-slate-800/50 border border-slate-700/50 rounded-2xl text-left hover:bg-slate-800 transition-colors group">
+                            <i data-lucide="shield-check" class="text-amber-400 mb-2 group-hover:scale-110 transition-transform"></i>
+                            <div class="text-white font-bold text-sm">Compliance</div>
+                            <div class="text-slate-500 text-[10px]">Audit check</div>
+                        </button>
+                        <button onclick="app.ai.triggerAction('advice')" class="p-4 bg-slate-800/50 border border-slate-700/50 rounded-2xl text-left hover:bg-slate-800 transition-colors group">
+                            <i data-lucide="scale" class="text-rose-400 mb-2 group-hover:scale-110 transition-transform"></i>
+                            <div class="text-white font-bold text-sm">Legal Advice</div>
+                            <div class="text-slate-500 text-[10px]">Ask Qs</div>
+                        </button>
+                    </div>
+                </div>
+
+                <div id="chat-history" class="flex-1 overflow-y-auto mb-4 space-y-3 px-1">
+                    <!-- Chat messages will appear here -->
+                </div>
+                
+                <div class="flex gap-2 overflow-x-auto pb-3 mb-2 no-scrollbar px-1" id="chat-suggestions" style="display:none;"></div>
+                
+                <div class="flex gap-2 relative">
+                    <input type="text" id="chat-input" placeholder="Ask anything..." class="flex-1 bg-slate-800/50 border border-slate-700/50 rounded-2xl px-4 py-3.5 pl-10 text-white text-sm outline-none focus:ring-1 focus:ring-brand-500 transition-all placeholder-slate-500" onkeydown="if(event.key === 'Enter') app.ai.sendMessage()">
+                    <button onclick="app.ai.attachDoc()" class="absolute left-3 top-3.5 text-slate-400 hover:text-white transition-colors"><i data-lucide="paperclip" size="18"></i></button>
+                    <button onclick="app.ai.sendMessage()" class="bg-brand-600 text-white p-3.5 rounded-2xl shadow-lg shadow-brand-600/20 hover:scale-95 transition-transform"><i data-lucide="send" size="18"></i></button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Toast -->
+        <div id="toast" class="absolute top-16 left-1/2 -translate-x-1/2 bg-slate-900 dark:bg-white text-white dark:text-slate-900 px-6 py-3 rounded-full text-sm font-bold shadow-xl transition-all opacity-0 pointer-events-none z-[200] transform -translate-y-10 flex items-center gap-2">
+            <i data-lucide="check-circle" size="16"></i> <span id="toast-msg">Success</span>
+        </div>
+
+    </div>
+
+    <script>
+        // === GENERATE FULL CONTRACT HELPER ===
+        const generateFullContract = (type, p1, p2, date) => {
+            return `PERJANJIAN ${type.toUpperCase()}
+NOMOR: 001/LEG-AI/${new Date().getFullYear()}
+
+Pada hari ini, ${date}, bertempat di Jakarta, telah ditandatangani Perjanjian ini oleh dan antara:
+
+1. ${p1.toUpperCase()}, berkedudukan di Jakarta, dalam hal ini bertindak untuk dan atas nama diri sendiri/perusahaan, selanjutnya disebut sebagai "PIHAK PERTAMA".
+
+2. ${p2.toUpperCase()}, berkedudukan di Jakarta, dalam hal ini bertindak untuk dan atas nama diri sendiri/perusahaan, selanjutnya disebut sebagai "PIHAK KEDUA".
+
+PIHAK PERTAMA dan PIHAK KEDUA secara bersama-sama disebut sebagai "PARA PIHAK".
+
+BAHWA, PIHAK PERTAMA bermaksud untuk melakukan kerjasama dengan PIHAK KEDUA dalam hal ${type}.
+BAHWA, PIHAK KEDUA bersedia untuk menerima kerjasama tersebut sesuai dengan syarat dan ketentuan yang tercantum dalam Perjanjian ini.
+
+MAKA, PARA PIHAK sepakat untuk mengikatkan diri dalam Perjanjian ini dengan ketentuan sebagai berikut:
+
+PASAL 1
+DEFINISI DAN INTERPRETASI
+
+1.1. Dalam Perjanjian ini, kecuali konteksnya menentukan lain:
+   a. "Perjanjian" berarti dokumen ini beserta seluruh lampiran dan perubahannya.
+   b. "Hari Kerja" berarti hari selain Sabtu, Minggu, dan hari libur nasional.
+   c. "Hukum yang Berlaku" berarti hukum Republik Indonesia.
+
+PASAL 2
+RUANG LINGKUP KERJASAMA
+
+2.1. PIHAK PERTAMA dengan ini menunjuk PIHAK KEDUA untuk melaksanakan pekerjaan yang berkaitan dengan ${type}.
+2.2. PIHAK KEDUA wajib melaksanakan pekerjaan tersebut dengan standar profesional tertinggi dan itikad baik.
+
+PASAL 3
+JANGKA WAKTU
+
+3.1. Perjanjian ini berlaku efektif sejak tanggal ${date} ("Tanggal Efektif").
+3.2. Perjanjian ini berlaku selama 1 (satu) tahun dan dapat diperpanjang berdasarkan kesepakatan tertulis PARA PIHAK.
+
+PASAL 4
+HAK DAN KEWAJIBAN
+
+4.1. Kewajiban PIHAK PERTAMA:
+   a. Melakukan pembayaran sesuai termin yang disepakati.
+   b. Memberikan informasi yang diperlukan oleh PIHAK KEDUA.
+4.2. Kewajiban PIHAK KEDUA:
+   a. Menyelesaikan pekerjaan tepat waktu.
+   b. Menjaga kerahasiaan data PIHAK PERTAMA.
+
+PASAL 5
+NILAI PERJANJIAN DAN CARA PEMBAYARAN
+
+5.1. Total nilai kerjasama ini disepakati sebesar Rp [MASUKKAN NILAI] (belum termasuk PPN).
+5.2. Pembayaran dilakukan melalui transfer bank ke rekening yang ditunjuk PIHAK KEDUA selambat-lambatnya 14 (empat belas) hari setelah invoice diterima.
+
+PASAL 6
+KERAHASIAAN
+
+6.1. Masing-masing Pihak wajib menjaga kerahasiaan Informasi Rahasia Pihak lainnya dan tidak boleh mengungkapkannya kepada pihak ketiga tanpa persetujuan tertulis.
+
+PASAL 7
+PENYELESAIAN SENGKETA
+
+7.1. Segala perselisihan yang timbul dari Perjanjian ini akan diselesaikan secara musyawarah untuk mufakat.
+7.2. Apabila musyawarah tidak tercapai dalam 30 hari, PARA PIHAK sepakat untuk menyelesaikan sengketa melalui Pengadilan Negeri Jakarta Selatan.
+
+PASAL 8
+PENUTUP
+
+Demikian Perjanjian ini dibuat dalam rangkap 2 (dua) bermeterai cukup, masing-masing memiliki kekuatan hukum yang sama.
+
+PIHAK PERTAMA                               PIHAK KEDUA
+[TANDA TANGAN]                              [TANDA TANGAN]
+
+${p1.toUpperCase()}                         ${p2.toUpperCase()}`;
+        };
+
+        // === COMPLIANCE ENGINE ===
+        const ComplianceEngine = {
+            rules: [
+                { id: 'title', label: 'Identity', regex: /(PERJANJIAN|SURAT|KONTRAK|MOU|NOTA|BERITA ACARA)/i, weight: 20, missingMsg: "Add a clear document Title (e.g., 'PERJANJIAN KERJASAMA')." },
+                { id: 'party', label: 'Parties', regex: /(PIHAK PERTAMA|PIHAK KEDUA|PENERIMA KUASA|PEMBERI KUASA|KARYAWAN|PERUSAHAAN)/i, weight: 20, missingMsg: "Identify at least two parties (e.g., 'PIHAK PERTAMA')." },
+                { id: 'jurisdiction', label: 'Jurisdiction', regex: /(INDONESIA|JAKARTA|PENGADILAN|HUKUM|RI)/i, weight: 15, missingMsg: "Mention 'Indonesia' or specific legal jurisdiction." },
+                { id: 'date', label: 'Dates', regex: /(\d{1,2}[\/\-\.]\d{1,2}[\/\-\.]\d{2,4}|TANGGAL|HARI|BULAN|TAHUN)/i, weight: 15, missingMsg: "Include a date or effective period." },
+                { id: 'formal', label: 'Formal Lang', regex: /(PASAL|AYAT|BERDASARKAN|SEHUBUNGAN|MAKA|ADALAH)/i, weight: 15, missingMsg: "Use formal connectors (e.g., 'Pasal', 'Berdasarkan')." },
+                { id: 'auth', label: 'Signature', regex: /(TANDA TANGAN|METERAI|HORMAT KAMI|DISETUJUI OLEH|\(\s*\.\.\.\s*\))/i, weight: 15, missingMsg: "Add signature placeholders or 'Meterai' reference." }
+            ],
+            
+            check: (text) => {
+                let score = 0;
+                let results = [];
+                
+                ComplianceEngine.rules.forEach(rule => {
+                    const passed = rule.regex.test(text);
+                    if (passed) score += rule.weight;
+                    results.push({ ...rule, passed });
+                });
+                
+                return { score: Math.min(100, score), results };
+            },
+
+            updateUI: (analysis) => {
+                const pill = document.getElementById('compliance-status-pill');
+                const scoreText = document.getElementById('compliance-score-text');
+                const scoreBar = document.getElementById('compliance-score-bar');
+                const list = document.getElementById('compliance-list');
+                const stamp = document.getElementById('doc-stamp');
+                
+                let pillClass = 'comp-red'; let pillText = 'NON-COMPLIANT'; let icon = 'shield-alert';
+                let stampClass = 'stamp-fail'; let stampText = 'NON-COMPLIANT';
+                
+                if (analysis.score >= 80) {
+                    pillClass = 'comp-green'; pillText = 'COMPLIANT'; icon = 'shield-check';
+                    stampClass = 'stamp-pass'; stampText = 'COMPLIANT';
+                } else if (analysis.score >= 50) {
+                    pillClass = 'comp-yellow'; pillText = 'NEEDS REVIEW'; icon = 'shield-alert';
+                    stampClass = 'stamp-warn'; stampText = 'REVIEW NEEDED';
+                }
+                
+                // NEW: Update header pill with just Icon + Score
+                pill.className = `compliance-pill ${pillClass} shadow-sm cursor-pointer hover:opacity-80 active:scale-95 transition-all`;
+                pill.innerHTML = `<i data-lucide="${icon}" size="14"></i> <span>${analysis.score}%</span>`;
+                lucide.createIcons();
+
+                stamp.className = `doc-stamp ${stampClass}`;
+                stamp.innerText = stampText;
+                stamp.style.display = 'block';
+
+                scoreText.innerText = `${analysis.score}%`;
+                scoreBar.style.width = `${analysis.score}%`;
+
+                let summaryHTML = '';
+                const missingItems = analysis.results.filter(r => !r.passed).map(r => r.label);
+                
+                if (analysis.score < 100) {
+                    let summaryText = "";
+                    if (analysis.score < 50) {
+                        summaryText = "This document appears to lack fundamental legal structures required in Indonesia. Specifically, it is missing " + missingItems.join(", ") + ". Substantial revision is recommended to ensure legal validity.";
+                    } else {
+                        summaryText = "The document is partially compliant but requires attention. To improve legal strength, please address the missing: " + missingItems.join(", ") + ".";
+                    }
+                    
+                    summaryHTML = `
+                        <div class="bg-slate-50 dark:bg-slate-800 p-4 rounded-xl mb-4 border-l-4 ${analysis.score < 50 ? 'border-red-500' : 'border-amber-500'}">
+                            <h4 class="text-xs font-bold text-slate-500 uppercase tracking-widest mb-1">Professional Insight</h4>
+                            <p class="text-sm text-slate-700 dark:text-slate-300 leading-relaxed">${summaryText}</p>
+                        </div>
+                    `;
+                } else {
+                     summaryHTML = `
+                        <div class="bg-emerald-50 dark:bg-emerald-900/20 p-4 rounded-xl mb-4 border-l-4 border-emerald-500">
+                            <h4 class="text-xs font-bold text-emerald-600 uppercase tracking-widest mb-1">Analysis Complete</h4>
+                            <p class="text-sm text-slate-700 dark:text-slate-300 leading-relaxed">This document appears to meet the standard formal requirements for Indonesian legal documents.</p>
+                        </div>
+                    `;
+                }
+                
+                list.innerHTML = summaryHTML + analysis.results.map(r => `
+                    <div class="flex items-start gap-3 p-3 rounded-lg ${r.passed ? 'bg-slate-50 dark:bg-slate-800' : 'bg-red-50 dark:bg-red-900/20 border border-red-100 dark:border-red-900/30'}">
+                        <div class="mt-0.5 ${r.passed ? 'text-emerald-500' : 'text-red-500'}">
+                            <i data-lucide="${r.passed ? 'check-circle-2' : 'x-circle'}" size="18"></i>
+                        </div>
+                        <div>
+                            <h4 class="text-xs font-bold ${r.passed ? 'text-slate-700 dark:text-white' : 'text-red-600 dark:text-red-400'}">${r.label}</h4>
+                            ${!r.passed ? `<p class="text-[10px] text-slate-500 mt-1">${r.missingMsg}</p>` : ''}
+                        </div>
+                    </div>
+                `).join('');
+                lucide.createIcons();
+            },
+
+            timer: null,
+            debounceCheck: () => {
+                clearTimeout(ComplianceEngine.timer);
+                const pill = document.getElementById('compliance-status-pill');
+                const stamp = document.getElementById('doc-stamp');
+                
+                if (pill.style.display === 'none') return;
+
+                pill.innerHTML = `<i data-lucide="loader-2" class="animate-spin" size="14"></i> <span>...</span>`;
+                stamp.style.display = 'none'; 
+                lucide.createIcons();
+                
+                ComplianceEngine.timer = setTimeout(() => {
+                    const text = document.getElementById('main-editor').innerText;
+                    const result = ComplianceEngine.check(text);
+                    ComplianceEngine.updateUI(result);
+                }, 800);
+            }
+        };
+
+        const LEGAL_TEXTS = {
+            PKWT: `PERJANJIAN KERJA WAKTU TERTENTU (PKWT)
+NOMOR: [NOMOR SURAT]
+
+Pada hari ini, [HARI] tanggal [TANGGAL], bertempat di [TEMPAT], telah ditandatangani Perjanjian Kerja Waktu Tertentu oleh dan antara:
+
+1. [NAMA PERUSAHAAN], berkedudukan di [ALAMAT PERUSAHAAN], yang dalam hal ini diwakili oleh [NAMA PERWAKILAN] selaku [JABATAN], selanjutnya disebut "PIHAK PERTAMA".
+2. [NAMA KARYAWAN], Warga Negara Indonesia, pemegang KTP Nomor [NOMOR KTP], beralamat di [ALAMAT KARYAWAN], selanjutnya disebut "PIHAK KEDUA".
+
+PIHAK PERTAMA dan PIHAK KEDUA secara bersama-sama disebut sebagai "PARA PIHAK".
+
+PARA PIHAK dengan ini sepakat untuk mengikatkan diri dalam Perjanjian Kerja dengan ketentuan sebagai berikut:
+
+PASAL 1: POSISI DAN TUGAS
+PIHAK KEDUA diterima bekerja sebagai [JABATAN].
+
+PASAL 2: JANGKA WAKTU
+Perjanjian ini berlaku untuk jangka waktu [DURASI], terhitung sejak tanggal [TANGGAL MULAI] sampai dengan [TANGGAL BERAKHIR].
+
+PASAL 3: HAK DAN KEWAJIBAN
+1. PIHAK KEDUA berhak menerima upah sebesar Rp [JUMLAH GAJI] per bulan.
+2. PIHAK KEDUA wajib mematuhi seluruh peraturan perusahaan.
+
+PASAL 4: HUKUM YANG BERLAKU
+Perjanjian ini tunduk pada hukum Negara Republik Indonesia.
+
+Demikian Perjanjian ini dibuat dalam rangkap 2 (dua) bermeterai cukup.
+
+PIHAK PERTAMA,                         PIHAK KEDUA,
+[METERAI 10000]
+
+([NAMA PERWAKILAN])                         ([NAMA KARYAWAN])`,
+
+            NDA: `PERJANJIAN KERAHSIAAN (NON-DISCLOSURE AGREEMENT)
+
+Perjanjian ini dibuat pada tanggal [TANGGAL], antara:
+
+1. [PIHAK PENGUNGKAP] (PIHAK PENGUNGKAP); dan
+2. [PIHAK PENERIMA] (PIHAK PENERIMA).
+
+BAHWA, Pihak Pengungkap memiliki informasi rahasia terkait [TOPIK RAHASIA].
+BAHWA, Pihak Penerima memerlukan akses ke informasi tersebut untuk tujuan evaluasi kerjasama bisnis.
+
+MAKA, Para Pihak menyetujui hal-hal berikut:
+
+PASAL 1: INFORMASI RAHASIA
+Yang dimaksud Informasi Rahasia adalah semua data, kode sumber, dan rencana bisnis yang tidak diketahui publik.
+
+PASAL 2: KEWAJIBAN KERAHASIAAN
+Pihak Penerima wajib menjaga kerahasiaan informasi dan tidak mengungkapkannya kepada pihak ketiga tanpa izin tertulis.
+
+PASAL 3: YURISDIKSI
+Perjanjian ini diatur oleh hukum Republik Indonesia.
+
+Dibuat dan ditandatangani di [KOTA].
+
+PIHAK PENGUNGKAP                       PIHAK PENERIMA
+[TANDA TANGAN]                         [TANDA TANGAN]
+
+([NAMA JELAS])                         ([NAMA JELAS])`,
+
+            PERJANJIAN_KERJASAMA_LENGKAP: `PERJANJIAN KERJASAMA PEMASARAN
+NOMOR: [NOMOR SURAT]
+
+Pada hari ini, [HARI] tanggal [TANGGAL], bertempat di [KOTA], yang bertanda tangan di bawah ini:
+
+1. [NAMA PERUSAHAAN 1], suatu perseroan terbatas yang didirikan berdasarkan hukum Negara Republik Indonesia, berkedudukan di [ALAMAT 1], dalam hal ini diwakili oleh [NAMA PERWAKILAN 1] selaku [JABATAN 1], selanjutnya disebut sebagai "PIHAK PERTAMA".
+
+2. [NAMA PERUSAHAAN 2], suatu persekutuan komanditer yang didirikan berdasarkan hukum Negara Republik Indonesia, berkedudukan di [ALAMAT 2], dalam hal ini diwakili oleh [NAMA PERWAKILAN 2] selaku [JABATAN 2], selanjutnya disebut sebagai "PIHAK KEDUA".
+
+PIHAK PERTAMA dan PIHAK KEDUA secara bersama-sama disebut sebagai "PARA PIHAK".
+
+PARA PIHAK dengan ini menerangkan terlebih dahulu hal-hal sebagai berikut:
+a. Bahwa PIHAK PERTAMA adalah perusahaan yang bergerak di bidang [BIDANG 1].
+b. Bahwa PIHAK KEDUA adalah perusahaan yang bergerak di bidang [BIDANG 2].
+
+Berdasarkan hal-hal tersebut di atas, PARA PIHAK sepakat untuk mengadakan Perjanjian Kerjasama dengan ketentuan sebagai berikut:
+
+PASAL 1: RUANG LINGKUP KERJASAMA
+PIHAK PERTAMA menunjuk PIHAK KEDUA untuk memasarkan produk [NAMA PRODUK] di wilayah [WILAYAH].
+
+PASAL 2: JANGKA WAKTU
+Perjanjian ini berlaku selama [DURASI] terhitung sejak tanggal ditandatanganinya Perjanjian ini.
+
+PASAL 3: HAK DAN KEWAJIBAN
+1. PIHAK PERTAMA wajib menyediakan materi promosi.
+2. PIHAK KEDUA wajib membuat laporan bulanan.
+
+PASAL 4: HUKUM YANG BERLAKU
+Perjanjian ini tunduk dan ditafsirkan berdasarkan hukum yang berlaku di Negara Republik Indonesia.
+
+PASAL 5: PENYELESAIAN SENGKETA
+Segala sengketa yang timbul akan diselesaikan secara musyawarah untuk mufakat. Apabila tidak tercapai, maka akan diselesaikan melalui Pengadilan Negeri [KOTA PENGADILAN].
+
+Demikian Perjanjian ini dibuat dalam rangkap 2 (dua) bermeterai cukup dan memiliki kekuatan hukum yang sama.
+
+PIHAK PERTAMA,                         PIHAK KEDUA,
+[METERAI 10000]
+
+([NAMA JELAS])                          ([NAMA JELAS])`,
+
+            SEWA: `PERJANJIAN SEWA MENYEWA RUKO
+
+Pada hari ini, [HARI] tanggal [TANGGAL], di [KOTA], telah dibuat perjanjian sewa menyewa antara:
+
+1. [NAMA PEMILIK], Pemilik Ruko, selanjutnya disebut PIHAK PERTAMA.
+2. [NAMA PENYEWA], Penyewa, selanjutnya disebut PIHAK KEDUA.
+
+PASAL 1: OBJEK SEWA
+Pihak Pertama menyewakan sebuah Ruko [JUMLAH LANTAI] lantai di [ALAMAT RUKO] kepada Pihak Kedua.
+
+PASAL 2: HARGA DAN PEMBAYARAN
+Harga sewa disepakati sebesar Rp [HARGA SEWA] per tahun.
+
+PASAL 3: JANGKA WAKTU
+Sewa ini berlaku selama [DURASI] terhitung sejak tanggal [TANGGAL MULAI].
+
+PASAL 4: PENUTUP
+Perjanjian ini dibuat rangkap dua bermeterai cukup.
+
+PIHAK PERTAMA                         PIHAK KEDUA
+[TANDA TANGAN]                        [TANDA TANGAN]`,
+
+            MOU: `NOTA KESEPAHAMAN (MOU)
+
+ANTARA:
+1. [NAMA PIHAK PERTAMA] (PIHAK PERTAMA)
+2. [NAMA PIHAK KEDUA] (PIHAK KEDUA)
+
+TENTANG: [JUDUL KERJASAMA]
+
+TANGGAL: [TANGGAL]
+
+PASAL 1: TUJUAN
+Tujuan MOU ini adalah untuk menjajaki kemungkinan kerjasama dalam [TUJUAN KERJASAMA].
+
+PASAL 2: KOMITMEN
+Para Pihak sepakat untuk saling bertukar informasi dan data yang relevan.
+
+PASAL 3: HUKUM
+Tunduk pada hukum Republik Indonesia.
+
+DITANDATANGANI DI [KOTA].
+
+PIHAK PERTAMA                         PIHAK KEDUA`,
+
+            PARTNER: `PERJANJIAN KEMITRAAN BISNIS
+
+Antara:
+1. [NAMA PIHAK 1] (PIHAK PERTAMA)
+2. [NAMA PIHAK 2] (PIHAK KEDUA)
+
+Tentang: [JUDUL BISNIS]
+
+PASAL 1: MODAL
+Pihak Pertama menyetorkan modal Rp [JUMLAH MODAL].
+Pihak Kedua menyetorkan keahlian manajemen.
+
+PASAL 2: BAGI HASIL
+Keuntungan dibagi [PERSENTASE 1]% Pihak Pertama, [PERSENTASE 2]% Pihak Kedua.
+
+PASAL 3: DOMISILI HUKUM
+Pengadilan Negeri [KOTA].
+
+Tanggal: [TANGGAL]
+[METERAI]
+(TANDA TANGAN KEDUA BELAH PIHAK)`,
+
+            SURAT_KUASA: `SURAT KUASA KHUSUS
+
+Yang bertanda tangan di bawah ini:
+Nama: [NAMA PEMBERI KUASA]
+Alamat: [ALAMAT]
+Selanjutnya disebut PEMBERI KUASA.
+
+Memberikan kuasa penuh kepada:
+Nama: [NAMA PENERIMA KUASA]
+Pekerjaan: [PEKERJAAN]
+Selanjutnya disebut PENERIMA KUASA.
+
+KHUSUS
+Untuk mewakili Pemberi Kuasa dalam mengurus [TUJUAN KUASA].
+
+Surat kuasa ini diberikan dengan hak substitusi.
+
+[KOTA], [TANGGAL]
+
+PEMBERI KUASA                         PENERIMA KUASA
+[METERAI 10000]
+
+([NAMA JELAS])                       ([NAMA JELAS])`,
+
+            FREELANCE: `PERJANJIAN JASA LEPAS (FREELANCE)
+
+Antara:
+[NAMA KLIEN] (KLIEN)
+dan
+[NAMA FREELANCER] (KONTRAKTOR)
+
+PASAL 1: LINGKUP PEKERJAAN
+[DESKRIPSI PEKERJAAN].
+
+PASAL 2: PEMBAYARAN
+Total biaya Rp [BIAYA] dibayar setelah pekerjaan selesai.
+
+PASAL 3: HAK CIPTA
+Seluruh hasil karya menjadi milik Klien setelah pembayaran lunas.
+
+Hukum yang berlaku: Republik Indonesia.
+
+Tanggal: [TANGGAL]
+[TANDA TANGAN]`,
+
+            SOMASI: `SURAT PERINGATAN (SOMASI)
+
+Kepada Yth,
+[NAMA PENERIMA SOMASI]
+[ALAMAT]
+
+Perihal: SOMASI PERTAMA DAN TERAKHIR
+
+Dengan hormat,
+
+Bertindak untuk dan atas nama klien kami, [NAMA KLIEN].
+
+Bahwa Saudara memiliki tunggakan pembayaran sebesar Rp [JUMLAH UTANG] yang telah jatuh tempo pada tanggal [TANGGAL JATUH TEMPO].
+
+Berdasarkan hal tersebut, kami menegur Saudara untuk segera melunasi kewajiban tersebut dalam waktu [BATAS WAKTU] jam sejak surat ini diterbitkan.
+
+Apabila tidak diindahkan, kami akan menempuh jalur hukum baik pidana maupun perdata di Pengadilan Negeri [KOTA].
+
+Hormat Kami,
+Kuasa Hukum
+
+[NAMA PENGACARA]`,
+
+            SCAN_OCR: `[HASIL PINDAI OCR - BERITA ACARA]
+Tanggal: [TANGGAL]
+
+BERITA ACARA KEHILANGAN BARANG
+
+Pada hari ini, [HARI] tanggal [TANGGAL], telah terjadi kehilangan [JENIS BARANG].
+
+Lokasi: [LOKASI]
+Pihak yang melaporkan: [PELAPOR]
+
+Demikian berita acara ini dibuat untuk dipergunakan sebagaimana mestinya.
+
+Mengetahui,
+Kepala Bagian Umum
+[TANDA TANGAN]`,
+
+            SURAT_SALAH_1: `PERJANJIAN KITA
+
+Kita sepakat ya besok mulai kerja.
+Gaji 5 juta.
+Kerja di Jakarta.
+
+Thanks.`,
+
+            SURAT_SALAH_2: `SURAT KESEPAKATAN
+
+Antara Gue dan Elo.
+
+Pasal 1
+Kerja bareng bikin web.
+
+Pasal 2
+Bayaran 50:50.
+
+Jakarta.`
+        };
+
+        const app = {
+            state: {
+                role: 'legal',
+                currentDocIndex: null,
+                initialContent: '',
+                signature: null,
+                pendingAction: null, // Callback for auth
+                pendingTemplate: null, // Add this
+                docs: [
+                    { title: 'Perjanjian Lengkap', type: 'doc', status: 'Draft', time: '1h ago', content: LEGAL_TEXTS.PERJANJIAN_KERJASAMA_LENGKAP },
+                    { title: 'PKWT - Sarah P.', type: 'doc', status: 'Draft', time: '2h ago', content: LEGAL_TEXTS.PKWT },
+                    { title: 'NDA - Vendor A', type: 'pdf', status: 'Signed', time: '5h ago', content: LEGAL_TEXTS.NDA },
+                    { title: 'Lease Agreement', type: 'doc', status: 'Reviewed', time: '1d ago', content: LEGAL_TEXTS.SEWA },
+                    { title: 'Surat Kuasa', type: 'doc', status: 'Draft', time: '2d ago', content: LEGAL_TEXTS.SURAT_KUASA },
+                    { title: 'Draft Kasar - Kerjasama', type: 'doc', status: 'Draft', time: '10m ago', content: LEGAL_TEXTS.SURAT_SALAH_1 },
+                    { title: 'Kesepakatan Web (Draft)', type: 'doc', status: 'Draft', time: '30m ago', content: LEGAL_TEXTS.SURAT_SALAH_2 },
+                    { title: 'Freelance Agmt', type: 'doc', status: 'Draft', time: '3d ago', content: LEGAL_TEXTS.FREELANCE },
+                    { title: 'MoU - Vendor X', type: 'doc', status: 'Signed', time: '4d ago', content: LEGAL_TEXTS.MOU },
+                    { title: 'Partnership Deal', type: 'doc', status: 'Draft', time: '5d ago', content: LEGAL_TEXTS.PARTNER },
+                    { title: 'Somasi Letter', type: 'doc', status: 'Reviewed', time: '1w ago', content: LEGAL_TEXTS.SOMASI }
+                ]
+            },
+
+            auth: {
+                setRole: (role) => {
+                    app.state.role = role;
+                    document.getElementById('role-legal').className = role === 'legal' ? "role-option active" : "role-option";
+                    document.getElementById('role-emp').className = role === 'employee' ? "role-option active" : "role-option";
+                },
+                login: () => {
+                    if (app.state.role === 'employee') {
+                        document.getElementById('modal-denied').classList.remove('hidden');
+                        setTimeout(() => { 
+                            const c = document.getElementById('modal-denied-content');
+                            c.classList.remove('scale-95', 'opacity-0');
+                            c.classList.add('scale-100', 'opacity-100');
+                        }, 10);
+                        return;
+                    }
+                    app.ui.toast("Authenticating...");
+                    setTimeout(() => {
+                        document.getElementById('view-login').style.display = 'none';
+                        document.getElementById('main-header').classList.remove('hidden');
+                        document.getElementById('nav-container').classList.remove('hidden');
+                        document.getElementById('nav-container').style.display = 'flex';
+                        document.getElementById('ask-ai-btn').classList.remove('hidden');
+                        navTo('view-dashboard');
+                    }, 800);
+                },
+                closeModal: () => {
+                    const modal = document.getElementById('modal-denied');
+                    const content = document.getElementById('modal-denied-content');
+                    content.classList.remove('scale-100', 'opacity-100');
+                    content.classList.add('scale-95', 'opacity-0');
+                    setTimeout(() => modal.classList.add('hidden'), 300);
+                },
+                logout: () => location.reload(),
+                
+                // === SECURITY LOGIC ===
+                verify: (callback, msg) => {
+                    app.state.pendingAction = callback;
+                    const modal = document.getElementById('modal-security');
+                    const content = document.getElementById('modal-security-content');
+                    document.getElementById('auth-password').value = '';
+                    
+                    // Update message
+                    if(msg) document.querySelector('#modal-security-content p').innerText = msg;
+                    else document.querySelector('#modal-security-content p').innerText = 'Verify identity to continue';
+
+                    modal.classList.remove('hidden');
+                    setTimeout(() => {
+                        content.classList.remove('translate-y-full', 'scale-95');
+                    }, 10);
+                },
+                confirmPassword: () => {
+                    const pass = document.getElementById('auth-password').value;
+                    if(pass === '1234' || pass.length > 0) { // Simple check
+                        app.auth.success();
+                    } else {
+                        app.ui.toast("Incorrect Password");
+                        document.getElementById('modal-security-content').classList.add('animate-shake');
+                        setTimeout(() => document.getElementById('modal-security-content').classList.remove('animate-shake'), 500);
+                    }
+                },
+                simulateBiometric: () => {
+                    app.ui.toast("Scanning Face ID...");
+                    setTimeout(() => {
+                        app.auth.success();
+                    }, 1500);
+                },
+                success: () => {
+                    app.ui.toast("Identity Verified");
+                    const action = app.state.pendingAction; // Capture action
+                    app.auth.cancelVerify(); // Closes modal and clears state
+                    
+                    // THIS WAS THE FIX: Wait slightly for modal to close before triggering action
+                    // This prevents weird UI race conditions where action opens another modal/sheet
+                    setTimeout(() => {
+                        if(action) {
+                            action(); // Execute captured action
+                        }
+                    }, 300);
+                },
+                cancelVerify: () => {
+                    const modal = document.getElementById('modal-security');
+                    const content = document.getElementById('modal-security-content');
+                    content.classList.add('translate-y-full', 'scale-95');
+                    setTimeout(() => modal.classList.add('hidden'), 300);
+                    app.state.pendingAction = null;
+                }
+            },
+
+            signature: {
+                canvas: null,
+                ctx: null,
+                isDrawing: false,
+                
+                init: () => {
+                    const canvas = document.getElementById('signature-pad');
+                    app.signature.canvas = canvas;
+                    app.signature.ctx = canvas.getContext('2d');
+                    
+                    // Resize canvas properly
+                    const rect = canvas.parentElement.getBoundingClientRect();
+                    canvas.width = rect.width;
+                    canvas.height = rect.height;
+                    
+                    app.signature.ctx.lineWidth = 2;
+                    app.signature.ctx.lineCap = 'round';
+                    app.signature.ctx.strokeStyle = '#000'; // Default black ink
+                    if(document.body.classList.contains('dark')) app.signature.ctx.strokeStyle = '#000'; // Always black ink on white paper context
+
+                    // Touch Events
+                    canvas.addEventListener('mousedown', app.signature.start);
+                    canvas.addEventListener('mousemove', app.signature.draw);
+                    canvas.addEventListener('mouseup', app.signature.stop);
+                    canvas.addEventListener('touchstart', (e) => { e.preventDefault(); app.signature.start(e.touches[0]); });
+                    canvas.addEventListener('touchmove', (e) => { e.preventDefault(); app.signature.draw(e.touches[0]); });
+                    canvas.addEventListener('touchend', app.signature.stop);
+                },
+                
+                start: (e) => {
+                    app.signature.isDrawing = true;
+                    const rect = app.signature.canvas.getBoundingClientRect();
+                    const x = (e.clientX || e.pageX) - rect.left;
+                    const y = (e.clientY || e.pageY) - rect.top;
+                    app.signature.ctx.beginPath();
+                    app.signature.ctx.moveTo(x, y);
+                    document.getElementById('sig-placeholder').style.display = 'none';
+                },
+                draw: (e) => {
+                    if (!app.signature.isDrawing) return;
+                    const rect = app.signature.canvas.getBoundingClientRect();
+                    const x = (e.clientX || e.pageX) - rect.left;
+                    const y = (e.clientY || e.pageY) - rect.top;
+                    app.signature.ctx.lineTo(x, y);
+                    app.signature.ctx.stroke();
+                },
+                stop: () => {
+                    app.signature.isDrawing = false;
+                },
+                clear: () => {
+                    app.signature.ctx.clearRect(0, 0, app.signature.canvas.width, app.signature.canvas.height);
+                    document.getElementById('sig-placeholder').style.display = 'flex';
+                },
+                save: () => {
+                    app.state.signature = app.signature.canvas.toDataURL();
+                    app.ui.toast("Signature Saved Securely");
+                    app.ui.closeSheet('sheet-signature');
+                },
+                openSettings: () => {
+                    app.ui.toggleSheet('sheet-signature');
+                    setTimeout(app.signature.init, 300); // Init after animation
+                }
+            },
+
+            ai: {
+                state: { mode: 'idle', data: {} },
+                openChat: () => {
+                    app.ui.toggleSheet('chat-sheet');
+                    const history = document.getElementById('chat-history');
+                    const welcome = document.getElementById('ai-welcome-screen');
+                    if (history.children.length === 0) {
+                        welcome.classList.remove('hidden'); welcome.classList.add('flex'); history.classList.add('hidden');
+                    } else {
+                        welcome.classList.add('hidden'); welcome.classList.remove('flex'); history.classList.remove('hidden');
+                    }
+                },
+                triggerAction: (action) => {
+                    document.getElementById('ai-welcome-screen').classList.add('hidden');
+                    document.getElementById('ai-welcome-screen').classList.remove('flex');
+                    document.getElementById('chat-history').classList.remove('hidden');
+                    
+                    if (action === 'draft') {
+                        app.ai.state.mode = 'draft_start';
+                        app.ai.processInput("I want to draft a contract");
+                    } else if (action === 'review') {
+                         app.ui.addChatMessage("I want to review a document.", 'user');
+                         setTimeout(() => app.ui.addChatMessage("Please select a document...", 'bot'), 500);
+                    } else if (action === 'compliance') {
+                         app.ui.addChatMessage("Check compliance.", 'user');
+                         setTimeout(() => app.ui.addChatMessage("I can check compliance...", 'bot'), 500);
+                    } else {
+                         app.ui.addChatMessage("Legal Advice", 'user');
+                         setTimeout(() => app.ui.addChatMessage("How can I help?", 'bot'), 500);
+                    }
+                },
+                analyzeCurrentDoc: () => {
+                    app.ai.openChat();
+                    const title = document.getElementById('editor-header-title').innerText;
+                    app.ui.addChatMessage(`I'm analyzing the ${title}...`, 'bot');
+                    
+                    // Simple simulated analysis
+                    setTimeout(() => {
+                        const content = document.getElementById('main-editor').innerText;
+                        let missing = [];
+                        if(content.includes("PIHAK PERTAMA")) missing.push("Party Details");
+                        if(content.includes("[MASUKKAN NILAI]")) missing.push("Contract Value");
+                        
+                        let msg = "I've reviewed the document. It looks solid.";
+                        if(missing.length > 0) {
+                            msg = `I noticed some missing information in the **${title}**: \n\n• ${missing.join('\n• ')}\n\nWould you like me to help fill these in?`;
+                        }
+                        app.ui.addChatMessage(msg, 'bot');
+                    }, 1500);
+                },
+                sendMessage: async () => {
+                    const input = document.getElementById('chat-input');
+                    const text = input.value.trim();
+                    if (!text) return;
+                    document.getElementById('ai-welcome-screen').classList.add('hidden');
+                    document.getElementById('ai-welcome-screen').classList.remove('flex');
+                    document.getElementById('chat-history').classList.remove('hidden');
+                    app.ui.addChatMessage(text, 'user');
+                    input.value = '';
+                    app.ai.processInput(text);
+                },
+                processInput: (text) => {
+                    const chatBox = document.getElementById('chat-history');
+                    const typingHTML = `<div id="typing-indicator" class="chat-bubble chat-bot"><div class="typing-dots"><span></span><span></span><span></span></div></div>`;
+                    chatBox.insertAdjacentHTML('beforeend', typingHTML);
+                    chatBox.scrollTop = chatBox.scrollHeight;
+                    
+                    setTimeout(() => {
+                        const indicator = document.getElementById('typing-indicator');
+                        if(indicator) indicator.remove();
+                        
+                        let response = "";
+                        const lower = text.toLowerCase();
+                        
+                        if (app.ai.state.mode === 'draft_start' || lower.includes('draft')) {
+                             response = "I can help draft a contract. What type? (e.g., Employment Agreement, NDA)";
+                             app.ai.state.mode = 'draft_type';
+                        } else if (app.ai.state.mode === 'draft_type') {
+                            app.ai.state.data.type = text;
+                            response = `Great, a ${text}. Who is the First Party?`;
+                            app.ai.state.mode = 'draft_party1';
+                        } else if (app.ai.state.mode === 'draft_party1') {
+                            app.ai.state.data.party1 = text;
+                            response = "Got it. Who is the Second Party?";
+                            app.ai.state.mode = 'draft_party2';
+                        } else if (app.ai.state.mode === 'draft_party2') {
+                            app.ai.state.data.party2 = text;
+                            response = "Almost done. What is the effective date?";
+                            app.ai.state.mode = 'draft_date';
+                        } else if (app.ai.state.mode === 'draft_date') {
+                             response = `Generating complete ${app.ai.state.data.type}...`;
+                             const docTitle = `${app.ai.state.data.type} - ${app.ai.state.data.party2}`;
+                             const fullContent = generateFullContract(app.ai.state.data.type, app.ai.state.data.party1, app.ai.state.data.party2, text);
+                             const newDoc = { title: docTitle, type: 'doc', status: 'AI Generated', time: 'Just now', content: fullContent };
+                             app.state.docs.unshift(newDoc);
+                             app.state.currentDocIndex = 0;
+                             setTimeout(() => {
+                                 app.ui.closeSheet('chat-sheet');
+                                 renderLists();
+                                 openEditor(docTitle, 'AI Generated', fullContent);
+                                 app.ui.toast('Document Generated & Saved');
+                                 app.ai.state.mode = 'idle';
+                             }, 1500);
+                        } else {
+                            response = "I can help you draft, review, or check compliance.";
+                        }
+                        app.ui.addChatMessage(response, 'bot');
+                    }, 1000);
+                },
+                attachDoc: () => {
+                    app.ui.toast("Analyzing...");
+                    setTimeout(() => app.ui.addChatMessage("Document analyzed.", 'bot'), 1500);
+                },
+                startDraft: () => {
+                    app.ui.toast("AI Initialized");
+                    setTimeout(() => openEditor("PKWT (AI Draft)", "Draft", LEGAL_TEXTS.PKWT), 500);
+                },
+                scan: () => { navTo('view-scanner'); startCamera(); },
+                captureScan: () => {
+                    app.ui.toast("Uploading...");
+                    stopCamera();
+                    setTimeout(() => {
+                        app.state.docs.unshift({ title: 'Scanned Document', type: 'pdf', status: 'Reviewed', time: 'Just now', content: LEGAL_TEXTS.SCAN_OCR });
+                        renderLists();
+                        navTo('view-library');
+                        app.ui.toast("Synced Successfully");
+                    }, 1000);
+                },
+                stopCamera: () => {
+                    const video = document.getElementById('camera-feed');
+                    if (video.srcObject) video.srcObject.getTracks().forEach(track => track.stop());
+                },
+                openEditor: (title, status, content) => openEditor(title, status, content)
+            },
+
+            ui: {
+                toast: (msg) => {
+                    const t = document.getElementById('toast');
+                    document.getElementById('toast-msg').innerText = msg;
+                    t.style.opacity = '1'; t.style.transform = 'translate(-50%, 0)';
+                    setTimeout(() => { t.style.opacity = '0'; t.style.transform = 'translate(-50%, -20px)'; }, 2000);
+                },
+                toggleSheet: (id) => document.getElementById(id).classList.add('active'),
+                closeSheet: (id) => document.getElementById(id).classList.remove('active'),
+                triggerSync: () => {
+                    const el = document.getElementById('sync-status');
+                    el.classList.remove('opacity-0');
+                    setTimeout(() => el.classList.add('opacity-0'), 2000);
+                },
+                
+                handleComplianceClick: () => {
+                    const pill = document.getElementById('compliance-status-pill');
+                    const text = pill.innerText;
+                    
+                    // If it hasn't run yet, run it
+                    if (text === 'ANALYZE' || text === '...') {
+                         app.ui.toast("Running Compliance Check...");
+                         ComplianceEngine.debounceCheck();
+                    } else {
+                        // Otherwise open sheet
+                        app.ui.toggleSheet('compliance-sheet');
+                    }
+                },
+
+                filterDocs: (type) => {
+                    const buttons = ['all', 'draft', 'scanned', 'reviewed', 'category'];
+                    buttons.forEach(btn => {
+                        const el = document.getElementById('btn-filter-' + btn);
+                        if(el) {
+                            if(type === btn) el.className = "px-4 py-2 bg-slate-900 text-white dark:bg-white dark:text-slate-900 rounded-full text-xs font-bold whitespace-nowrap border border-transparent transition-colors shadow-md transform scale-105 flex items-center gap-1";
+                            else el.className = "px-4 py-2 bg-white dark:bg-slate-800 text-slate-500 border border-slate-200 dark:border-slate-700 rounded-full text-xs font-bold whitespace-nowrap transition-colors hover:bg-slate-50 dark:hover:bg-slate-700 flex items-center gap-1";
+                        }
+                    });
+                    renderLists(type);
+                },
+                addChatMessage: (text, sender) => {
+                    const container = document.getElementById('chat-history');
+                    const div = document.createElement('div');
+                    div.className = `chat-bubble chat-${sender} shadow-sm`;
+                    div.innerText = text;
+                    container.appendChild(div);
+                    container.scrollTop = container.scrollHeight;
+                },
+                openExistingDoc: (index) => {
+                    app.state.currentDocIndex = index;
+                    const d = app.state.docs[index];
+                    openEditor(d.title, d.status, d.content, true); // True for auto-analyze
+                },
+                openTemplate: (defaultTitle, code) => {
+                    // Store pending action
+                    app.state.pendingTemplate = { defaultTitle, code };
+                    
+                    // Setup Modal
+                    document.getElementById('modal-input-title').innerText = "Name Your Document";
+                    document.getElementById('modal-input-desc').innerText = `Creating from: ${defaultTitle}`;
+                    const input = document.getElementById('modal-input-field');
+                    input.value = defaultTitle;
+                    
+                    // Show Modal
+                    const modal = document.getElementById('modal-input');
+                    const content = document.getElementById('modal-input-content');
+                    modal.classList.remove('hidden');
+                    setTimeout(() => {
+                        content.classList.remove('scale-95', 'opacity-0');
+                        content.classList.add('scale-100', 'opacity-100');
+                        input.focus();
+                        input.select();
+                    }, 10);
+                },
+
+                closeInputModal: (confirmed) => {
+                    const modal = document.getElementById('modal-input');
+                    const content = document.getElementById('modal-input-content');
+                    
+                    content.classList.remove('scale-100', 'opacity-100');
+                    content.classList.add('scale-95', 'opacity-0');
+                    setTimeout(() => modal.classList.add('hidden'), 300);
+
+                    if (confirmed && app.state.pendingTemplate) {
+                        const input = document.getElementById('modal-input-field');
+                        const title = input.value.trim() || app.state.pendingTemplate.defaultTitle;
+                        const code = app.state.pendingTemplate.code;
+                        const textContent = LEGAL_TEXTS[code] || 'TEMPLATE CONTENT...';
+                        
+                        // NEW: Create and save document immediately
+                        const newDoc = { 
+                            title: title, 
+                            type: 'doc', 
+                            status: 'Draft', 
+                            time: 'Just now', 
+                            content: textContent 
+                        };
+                        
+                        app.state.docs.unshift(newDoc);
+                        app.state.currentDocIndex = 0;
+                        renderLists(); // Updates the document list
+                        
+                        // Open the editor for the new doc (false for no auto-analyze)
+                        openEditor(title, 'Draft', textContent, false);
+                    }
+                    app.state.pendingTemplate = null;
+                },
+                saveDocument: (isSigning = false) => {
+                    if (isSigning) {
+                        if (!app.state.signature) {
+                            app.ui.toast("No Signature Found");
+                            // Prompt to create
+                            setTimeout(() => {
+                                if(confirm("You don't have a digital signature saved. Create one now?")) {
+                                    app.auth.verify(() => app.signature.openSettings(), 'Verify to Create Signature');
+                                }
+                            }, 500);
+                            return;
+                        }
+                        
+                        // Verify before signing
+                        app.auth.verify(() => {
+                            const editor = document.getElementById('main-editor');
+                            const sigHTML = `<br><br><div style="display:inline-block; border-bottom:1px solid #000; padding:10px;"><img src="${app.state.signature}" style="height:60px;" alt="Signed"></div><br><b>Signed Digitally</b>`;
+                            editor.innerHTML += sigHTML;
+                            app.ui.saveDocument(false); // Save changes after signing
+                            app.ui.toast("Document Signed & Locked");
+                        }, 'Verify to Sign Document');
+                        return;
+                    }
+
+                    const currentContent = document.getElementById('main-editor').innerHTML;
+                    const title = document.getElementById('editor-header-title').innerText;
+                    
+                    if (app.state.initialContent === currentContent) {
+                        app.ui.toast('No Changes Made');
+                        return;
+                    }
+
+                    if (app.state.currentDocIndex !== null) {
+                        app.state.docs[app.state.currentDocIndex].content = currentContent;
+                        app.state.docs[app.state.currentDocIndex].time = 'Just now';
+                        app.ui.toast('Changes Saved');
+                    } else {
+                        const newDoc = { title: title, type: 'doc', status: 'Draft', time: 'Just now', content: currentContent };
+                        app.state.docs.unshift(newDoc);
+                        app.state.currentDocIndex = 0;
+                        app.ui.toast('Draft Created');
+                    }
+                    
+                    app.state.initialContent = currentContent;
+                    renderLists(); updateDashboardStats(); app.ui.triggerSync();
+                }
+            }
+        };
+
+        function updateDashboardStats() {
+            let passed = 0; let drafts = 0; let total = 0;
+            app.state.docs.forEach(doc => {
+                const analysis = ComplianceEngine.check(doc.content);
+                if (analysis.score >= 80) passed++;
+                if (doc.status === 'Draft') drafts++;
+                total++;
+            });
+            const failed = total - passed;
+            const rate = total > 0 ? Math.round((passed / total) * 100) : 0;
+            document.getElementById('dash-compliance-rate').innerText = rate + '%';
+            document.getElementById('dash-pass-count').innerText = passed;
+            document.getElementById('dash-fail-count').innerText = failed;
+            document.getElementById('dash-total-drafts').innerText = drafts;
+            const ring = document.getElementById('compliance-ring');
+            if(ring) {
+                const offset = 264 - (264 * rate / 100);
+                ring.style.strokeDashoffset = offset;
+                if(rate >= 80) { ring.classList.add('text-emerald-400'); ring.classList.remove('text-amber-400', 'text-rose-400'); }
+                else if(rate >= 50) { ring.classList.add('text-amber-400'); ring.classList.remove('text-emerald-400', 'text-rose-400'); }
+                else { ring.classList.add('text-rose-400'); ring.classList.remove('text-emerald-400', 'text-amber-400'); }
+            }
+        }
+
+        async function startCamera() {
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
+                document.getElementById('camera-feed').srcObject = stream;
+            } catch (e) { console.error("Camera error", e); }
+        }
+        function stopCamera() { app.ai.stopCamera(); }
+
+        function navTo(viewId) {
+            document.querySelectorAll('.view').forEach(el => { el.classList.remove('active', 'hidden'); el.style.display = 'none'; });
+            const target = document.getElementById(viewId);
+            target.style.display = 'flex';
+            setTimeout(() => target.classList.add('active'), 10); 
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+            const map = {'view-dashboard': 'btn-home', 'view-library': 'btn-tools', 'view-templates': 'btn-team', 'view-profile': 'btn-settings'};
+            if(map[viewId]) document.getElementById(map[viewId]).classList.add('active');
+        }
+
+        function formatDoc(cmd, value=null) {
+            document.execCommand(cmd, false, value);
+            document.getElementById('main-editor').focus();
+        }
+
+        function openEditor(title, status, content, autoAnalyze = false) {
+            document.getElementById('editor-header-title').innerText = title;
+            let formattedContent = content;
+            if (!content.trim().startsWith('<')) { formattedContent = content.replace(/\n/g, '<br>'); }
+            document.getElementById('main-editor').innerHTML = formattedContent;
+            app.state.initialContent = document.getElementById('main-editor').innerHTML;
+            navTo('view-editor');
+            const pill = document.getElementById('compliance-status-pill');
+            const stamp = document.getElementById('doc-stamp');
+            
+            // Show pill
+            pill.style.display = 'flex';
+            
+            if (autoAnalyze) {
+                ComplianceEngine.debounceCheck();
+            } else {
+                // Set pill to initial "Analyze" state
+                pill.className = `compliance-pill comp-neutral shadow-sm cursor-pointer hover:opacity-80 active:scale-95 transition-all`;
+                pill.innerHTML = `<i data-lucide="play-circle" size="14"></i> <span>ANALYZE</span>`;
+                stamp.style.display = 'none';
+                lucide.createIcons();
+            }
+        }
+
+        function renderLists(filter = 'all') {
+            const query = document.getElementById('library-search') ? document.getElementById('library-search').value.toLowerCase() : '';
+            const filteredDocs = app.state.docs.map((d, i) => ({...d, originalIndex: i})).filter(d => {
+                let matchesFilter = true;
+                if (filter === 'category') {
+                    // For category view, we show all (effectively grouping by category would need more UI work)
+                    // Just act like 'all' but sorted/grouped? For now, show all to prevent empty list.
+                    matchesFilter = true; 
+                } else if (filter !== 'all') {
+                    matchesFilter = d.status.toLowerCase().includes(filter.toLowerCase());
+                }
+                const matchesSearch = d.title.toLowerCase().includes(query);
+                return matchesFilter && matchesSearch;
+            });
+            
+            if (filter === 'category') {
+                 // Sort by Title as a proxy for category grouping since we don't have explicit categories
+                 filteredDocs.sort((a, b) => a.title.localeCompare(b.title));
+            }
+
+            const listHTML = filteredDocs.map(d => {
+                const analysis = ComplianceEngine.check(d.content);
+                let iconName = 'file-text'; let iconColor = 'text-brand-500'; let bgClass = 'bg-brand-500/10';
+                if (analysis.score >= 80) { iconName = 'shield-check'; iconColor = 'text-emerald-500'; bgClass = 'bg-emerald-500/10'; }
+                else if (analysis.score >= 50) { iconName = 'shield-alert'; iconColor = 'text-amber-500'; bgClass = 'bg-amber-500/10'; }
+                else { iconName = 'alert-triangle'; iconColor = 'text-red-500'; bgClass = 'bg-red-500/10'; }
+                return `<div class="bg-white dark:bg-slate-800 p-4 rounded-3xl shadow-sm border border-slate-100 dark:border-slate-700 flex justify-between items-center cursor-pointer active:scale-[0.98] transition-transform mb-3" onclick="app.ui.openExistingDoc(${d.originalIndex})"><div class="flex items-center gap-4"><div class="w-10 h-10 rounded-xl ${bgClass} ${iconColor} flex items-center justify-center"><i data-lucide="${iconName}" size="20"></i></div><div><div class="font-bold text-sm text-slate-900 dark:text-white flex items-center gap-2">${d.title} ${d.status === 'Reviewed' ? '<i data-lucide="check-circle" class="w-3 h-3 text-emerald-500"></i>' : ''}</div><div class="text-[10px] text-slate-400 font-bold uppercase tracking-wide">${d.status} • ${d.time}</div></div></div><i data-lucide="chevron-right" class="text-slate-400 w-4 h-4"></i></div>`;
+            }).join('');
+            if(document.getElementById('activity-list')) document.getElementById('activity-list').innerHTML = listHTML;
+            if(document.getElementById('doc-list')) document.getElementById('doc-list').innerHTML = listHTML;
+            lucide.createIcons();
+        }
+
+        function renderTemplates() {
+            const templates = [
+                { name: 'Employment Contract', category: 'HR Dept', icon: 'users', code: 'PKWT', gradient: 'from-blue-500 to-indigo-600' },
+                { name: 'Non-Disclosure', category: 'Legal', icon: 'shield', code: 'NDA', gradient: 'from-purple-500 to-fuchsia-600' },
+                { name: 'Lease Agreement', category: 'Property', icon: 'building', code: 'SEWA', gradient: 'from-emerald-500 to-teal-600' },
+                { name: 'Business Partner', category: 'Corporate', icon: 'handshake', code: 'PARTNER', gradient: 'from-cyan-500 to-blue-600' },
+                { name: 'Memorandum (MoU)', category: 'General', icon: 'file-check', code: 'MOU', gradient: 'from-indigo-500 to-violet-600' },
+                { name: 'Power of Attorney', category: 'Authorization', icon: 'scale', code: 'SURAT_KUASA', gradient: 'from-orange-500 to-amber-600' },
+                { name: 'Freelance Service', category: 'Contractor', icon: 'laptop', code: 'FREELANCE', gradient: 'from-teal-500 to-cyan-600' },
+                { name: 'Legal Warning', category: 'Dispute', icon: 'alert-triangle', code: 'SOMASI', gradient: 'from-red-500 to-rose-600' },
+            ];
+            document.getElementById('template-grid').innerHTML = templates.map(t => `<div class="group relative bg-white dark:bg-slate-800 p-5 rounded-3xl border border-slate-100 dark:border-slate-700 shadow-sm hover:shadow-glow hover:-translate-y-1 transition-all duration-300 cursor-pointer overflow-hidden" onclick="app.ui.openTemplate('${t.name}', '${t.code}')"><div class="absolute top-0 right-0 w-24 h-24 bg-gradient-to-br ${t.gradient} opacity-5 rounded-bl-full -mr-4 -mt-4 transition-opacity group-hover:opacity-10"></div><div class="relative z-10"><div class="w-12 h-12 rounded-2xl bg-gradient-to-br ${t.gradient} flex items-center justify-center text-white shadow-md mb-4 group-hover:scale-110 transition-transform duration-300"><i data-lucide="${t.icon}" size="20"></i></div><h3 class="font-bold text-slate-900 dark:text-white text-sm leading-tight mb-1 font-display">${t.name}</h3><p class="text-[10px] font-bold text-slate-400 uppercase tracking-wide">${t.category}</p></div></div>`).join('');
+            lucide.createIcons();
+        }
+
+        window.onload = () => {
+            lucide.createIcons();
+            renderLists();
+            renderTemplates();
+            updateDashboardStats();
+        };
+    </script>
+</body>
+</html>
